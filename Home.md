@@ -1,6 +1,4 @@
-# zeptoforth Wiki Home
-
-## About zeptoforth
+# About zeptoforth
 
 zeptoforth is an inlining native-code Forth implementation for ARM Cortex-M microcontrollers which includes an RTOS and other batteries-added features. It is targeted at Cortex-M MCU's with larger flash sizes, due to the size of its included features and its heavy reliance upon inlining. It can compile to and execute from both flash and RAM; note that when compiling to flash flash is written immediately, no "save" operation is needed. It is highly modular, making use of a module system which enables easy namespace management so one does not have to worry about namespace pollution when developing code for it. Also, it is not difficult to put together custom builds that include just the subset of features one needs, e.g. to use less flash space.
 
@@ -8,7 +6,7 @@ zeptoforth is designed in particular as a priority-scheduled preemptive-multitas
 
 The philosophy of zeptoforth with regard to standardization is that ANS Forth and Forth 2012 code should be easy to port to it but it does not try hard too follow any particular standard. For instance, it supports and makes extensive use of quotations (via `[:` and `;]`), it has a somewhat different exception model (where execution tokens that print out an error message if executed, e.g. if uncaught, are used as exceptions rather than fixed numeric values; this is emphasized by the use of `try` rather than `catch` and `?raise`, along `triggers` and `averts`, rather than `throw`), it relies heavily upon a novel model system built on top of wordlists, it uses `[immediate]` and `[compile-only]` used *within* words rather than `immediate` and `compile-only` placed after words (`immediate` and `compile-only` do exist, but they are used for writing words for constructing other words), a heap allocator that takes a heap as an argument to `allocate`, `free`, and `resize`, rather than assuming a single global heap and which raises an exception on allocation failure, and it uses `not` rather than `invert` (as `invert` is an unfortunate ANS-ism).
 
-## Included Features
+# Included Features
 
 zeptoforth includes the following features:
 
@@ -45,7 +43,7 @@ zeptoforth includes the following features:
 * Programmable input/output support (on the Raspberry Pi Pico)
 * Optional swdcom support
 
-## Supported Hardware
+# Supported Hardware
 
 It currently supports the following boards:
 
