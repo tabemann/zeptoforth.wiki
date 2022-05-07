@@ -82,3 +82,14 @@ To initialize state (e.g. variables) on bootup or provide turnkey operation, def
     Built for rp2040, version 0.33.1, on Fri May 6 07:24:51 PM CDT 2022
     zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
      ok
+
+For a simple example of multitasking, take the following:
+
+    task import  ok
+    led import  ok
+    variable blinky-task  ok
+    0 :noname begin led-toggle 500 ms again ; 256 128 512 spawn blinky-task !  ok
+    blinky-task @ run  ok
+    blinky-task @ stop  ok
+
+Here `spawn` creates a blinky task (the numbers are the dictionary size, data stack size, and return stack size in bytes, respectively) and returns it. `blinky-task @ run` starts the blinky, which will blink while the user will have full control of the REPL, until the user executes `blinky-task @ stop`. Note that `blinky-task @ run` and `blinky-task @ stop` can be repeated any number of times, resuming and suspending the blinky task respectively.
