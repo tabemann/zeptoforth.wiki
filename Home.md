@@ -1,0 +1,59 @@
+# zeptoforth Wiki Home
+
+## About zeptoforth
+
+zeptoforth is an inlining native-code Forth implementation for ARM Cortex-M microcontrollers which includes an RTOS and other batteries-added features. It is targeted at Cortex-M MCU's with larger flash sizes, due to the size of its included features and its heavy reliance upon inlining. It can compile to and execute from both flash and RAM; note that when compiling to flash flash is written immediately, no "save" operation is needed. It is highly modular, making use of a module system which enables easy namespace management so one does not have to worry about namespace pollution when developing code for it. Also, it is not difficult to put together custom builds that include just the subset of features one needs, e.g. to use less flash space.
+
+zeptoforth is designed in particular as a priority-scheduled preemptive-multitasking and multiprocessing (on the Raspberry Pi Pico) Forth and provides a range of features to support this, including task notifications, semaphores, locks (with priority inversion resolution), queue channels, rendezvous channels, bidirectional channels (like rendezvous channels, but designed for sending a response to a given message), byte streams (like queue channels, but optimized for transferring arbitrary sequences of bytes), and interrupt service routine-safe channels (aka "simple channels" or "schannels" for short; like queue channels, but designed for being able to be used for sending messages to and from interrupt service routines). It also provides a purely round-robin "action scheduler" that enables lightweight asynchronous operation (without separate data and return stacks for each "action") with support for high-speed synchronous messaging between "actions" within a single task (as such it may only use a single core; also note that actions may only interact via messages with other actions within the same schedule). Using the action scheduler for multiple actions within a single task is highly recommended if maximum performance is needed, priority scheduling is not needed, blocking on anything other than message sending or receipt or fixed-length delays is not needed, multiprocessing is not needed, if separate data and return stacks are not needed, and/or if one has a large number of asynchronous elements (due to tasks being significantly heavier-weight than actions).
+
+The philosophy of zeptoforth with regard to standardization is that ANS Forth and Forth 2012 code should be easy to port to it but it does not try hard too follow any particular standard. For instance, it supports and makes extensive use of quotations (via `[:` and `;]`), it has a somewhat different exception model (where execution tokens that print out an error message if executed, e.g. if uncaught, are used as exceptions rather than fixed numeric models; this is emphasized by the use of `try` rather than `catch` and `?raise`, along `triggers` and `averts`, rather than `throw`), it relies heavily upon a novel model system built on top of wordlists, it uses `[immediate]` and `[compile-only]` used *within* words rather than `immediate` and `compile-only` placed after words (`immediate` and `compile-only` do exist, but they are used for writing words for constructing other words), a heap allocator that takes a heap as an argument to `allocate`, `free`, and `resize`, rather than assuming a single global heap and which raises an exception on allocation failure, and it uses `not` rather than `invert` (as `invert` is an unfortunate ANS-ism).
+
+## Included Features
+
+zeptoforth includes the following features:
+
+* A priority-scheduled preemptive multitasker
+* Semaphores
+* Locks, with priority inversion handling
+* Message-oriented queue channels
+* Message-oriented rendezvous channels, aka "fchannels"
+* Message-oriented bidirectional synchronous reply channels, aka "rchannels"
+* Byte-oriented streams
+* Interrupt service handler-safe channels, aka "schannels"
+* Task notifications
+* Action scheduler support
+* Multicore support (on the Raspberry Pi Pico)
+* Double cell and fixed point numeric support
+* Lambda/quotation expressions
+* A disassembler
+* SysTick support
+* User-reconfigurable processor exception vector support
+* Interrupt-driven serial IO
+* GPIO support (including EXTI support on STM32 microcontrollers)
+* Maps, including counted string and integer-keyed maps
+* Heap allocators
+* Memory pool allocators
+* Task pool allocators
+* Action pool allocators
+* Temporary storage allocators (used to provide immediate string constants)
+* A line editor
+* LED drivers
+* Quad SPI flash storage support (on the STM32F746 DISCOVERY board and the Raspberry Pi Pico)
+* A block editor (on the STM32F746 DISCOVERY board and the Raspberry Pi Pico)
+* Random number generator support
+* Pseudorandom number generator support (using the TinyMT32 PRNG)
+* Programmable input/output support (on the Raspberry Pi Pico)
+* Optional swdcom support
+
+## Supported Hardware
+
+It currently supports the following boards:
+
+* Raspberry Pi Pico (but should work—but is not tested as of yet—on other RP2040-based boards using compatible Winbond Quad SPI flash, aside from some things such as the included LED driver not working)
+* STM32F407 DISCOVERY
+* STM32L476 DISCOVERY
+* STM32F746 DISCOVERY
+
+It is highly recommended to acquire a Raspberry Pi Pico if one wants to try zeptoforth out, as these are inexpensive and, in this day and age of the Great Chip Shortage, still easy to acquire, whereas the other boards listed above may be difficult to impossible to acquire today.
+
+Feel free to recommend ports to other ARM Cortex-M-based hardware; mailing the developer an example of the hardware will help to bring about such a port. Writing your own port is also welcome, but a hardware example is needed for binaries to be included in official builds as building zeptoforth is reliant upon having the physical hardware for a given platform on hand.
