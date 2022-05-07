@@ -1,0 +1,84 @@
+# Getting Started with zeptoforth
+
+First, [build/install zeptoforth and bring up the zeptoforth console](https://github.com/tabemann/zeptoforth/wiki/Installing-and-Building-zeptoforth-and-Using-the-zeptoforth-Console). Once you have a terminal session with the console up, you should see the following or something similar (it will vary based on what platform you are using, which version of zeptoforth you are using, and when zeptoforth's kernel was compiled):
+
+    Welcome to zeptoforth
+    Built for rp2040, version 0.33.1, on Fri May 6 07:24:51 PM CDT 2022
+    zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
+     ok
+
+As zeptoforth is a variety of Forth your normal Forth operations are applicable, such as:
+
+    .( Hello, World!) Hello, World! ok
+    1 1 + . 2  ok
+    :noname 10 0 ?do i . 1000 ms loop ; execute 0 1 2 3 4 5 6 7 8 9  ok
+
+Note that one notable pitfall using zeptoforth compared to some other Forths such as Mecrisp-Stellaris is that in zeptoforth, `variables` are not automatically initialized in zeptoforth, whether they are compiled to RAM or flash, and hence `variable` does not pop a value off the data stack. Also note that variables compiled to flash only become available after rebooting. When compiling to flash, the recommend approach to initialize variables is to use `init`, as will be seen later.
+
+To write code that is written to flash, use `compile-to-flash`, as in the following:
+
+    compile-to-flash  ok
+    : foo ." bar" ;  ok
+    reboot 
+    Welcome to zeptoforth
+    Built for rp2040, version 0.33.1, on Fri May 6 07:24:51 PM CDT 2022
+    zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
+     ok
+    foo bar ok
+
+Note that compiling to RAM is the default; to switch to compiling to RAM (e.g. after compiling to flash), use `compile-to-ram`.
+
+To restore zeptoforth to its built image state after having compiled to flash (for a `full` build only), issue the following:
+
+    restore-state 
+    Welcome to zeptoforth
+    Built for rp2040, version 0.33.1, on Fri May 6 07:24:51 PM CDT 2022
+    zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
+     ok
+
+When writing non-trivial code, or code which one otherwise wants to control the namespace usage of, it is very useful to make use of the zeptoforth module system:
+
+    begin-module foobar  ok
+      : foo ." FOO" ;  ok
+      : bar ." BAR" ;  ok
+      : baz ." BAZ" ;  ok
+    end-module  ok
+    foo unable to parse: foo
+    foobar import  ok
+    foo FOO ok
+
+Here a module `foobar` is created, containing the words `foo`, `bar`, and `baz`; before the words may be used, the containing module must be imported with `import`, or the containing module path must be explicitly referenced with `^` *module* ... `::` *word* as shown below:
+
+    begin-module quux  ok
+      begin-module quux-internal  ok
+        42 constant the-answer  ok
+      end-module> import  ok
+      export the-answer  ok
+    end-module  ok
+    the-answer . unable to parse: the-answer
+    ^ quux :: the-answer . 42  ok
+
+Also, here modules are nested, with `quux-internal` being created inside `quux`, `end-module>` is used to end a module's definition while returning the module's ID, which is then passed to `import` to import that module in the containing module, `export` is used to export a word that can be referred to from within a module which has not been defined in that module from that module so that it can be used when the module is imported or referenced later.
+
+Note that a common idiom used in zeptoforth when compiling to the `forth` module (i.e. the default module) is to do the following:
+
+    continue-module forth  ok
+      led import  ok 
+      : blinky begin led-toggle 500 ms key? until ;  ok
+    end-module  ok
+    led-toggle unable to parse: led-toggle
+    blinky  ok
+
+Here a namespace is defined by `continue-module`, which here specifies that subsequent definitions are to be added to the `forth` module. Once `end-module` is reached any modules imported within the module continuation are unimported, so `led-toggle` is not left in the namespace, but any words defined between `continue-module` and `end-module` are defined in the default module.
+
+To initialize state (e.g. variables) on bootup or provide turnkey operation, define the word `init` in flash. Any `init` must, as the first thing it does, call `init` to initialize any other state needed; failing to do so will break zeptoforth, as there is critical setup which is done by preexisting `init` words. Then, in your `init` initialize whatever state you need initialize. If turnkey operation is desired, then after all initialization is complete implement your turnkey functionality. Take the following:
+
+    compile-to-flash  ok                                            
+    variable counter  ok                                            
+    : do-counter begin counter @ . 1000 ms 1 counter +! key? until ;  ok
+    : init init 0 counter ! do-counter ;  ok                        
+    reboot 0 1 2 3 4 5 6 7 8 9 
+    Welcome to zeptoforth
+    Built for rp2040, version 0.33.1, on Fri May 6 07:24:51 PM CDT 2022
+    zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
+     ok
