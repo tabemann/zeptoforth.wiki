@@ -13,7 +13,7 @@ As zeptoforth is a variety of Forth your normal Forth operations are applicable,
     1 1 + . 2  ok
     :noname 10 0 ?do i . 1000 ms loop ; execute 0 1 2 3 4 5 6 7 8 9  ok
 
-Note that one notable pitfall using zeptoforth compared to some other Forths such as Mecrisp-Stellaris is that in zeptoforth, `variables` are not automatically initialized in zeptoforth, whether they are compiled to RAM or flash, and hence `variable` does not pop a value off the data stack. Also note that variables compiled to flash only become available after rebooting. When compiling to flash, the recommend approach to initialize variables is to use `init`, as will be seen later.
+Note that one notable pitfall using zeptoforth compared to some other Forths such as Mecrisp-Stellaris is that in zeptoforth, `variable`s are not automatically initialized in zeptoforth, whether they are compiled to RAM or flash, and hence `variable` does not pop a value off the data stack. Also note that variables compiled to flash only become available after rebooting. When compiling to flash, the recommend approach to initialize variables is to use `init`, as will be seen later.
 
 To write code that is written to flash, use `compile-to-flash`, as in the following:
 
@@ -93,3 +93,14 @@ For a simple example of multitasking, take the following:
     blinky-task @ stop  ok
 
 Here `spawn` creates a blinky task (the numbers are the dictionary size, data stack size, and return stack size in bytes, respectively) and returns it. `blinky-task @ run` starts the blinky, which will blink while the user will have full control of the REPL, until the user executes `blinky-task @ stop`. Note that `blinky-task @ run` and `blinky-task @ stop` can be repeated any number of times, resuming and suspending the blinky task respectively.
+
+For an example of exceptions in zeptoforth, take the following:
+
+    led import  ok                                                     
+    : x-my-exception ." my exception has been raised" cr ;  ok         
+    : raise-my-exception ( x -- )  ok                                  
+      led-on dup [: 1000 ms 0<> averts x-my-exception ;] try nip led-off ?raise ;  ok
+    1 raise-my-exception  ok
+    0 raise-my-exception my exception has been raised
+
+This example defines an exception, `x-my-exception` (by convention all exceptions in zeptoforth begin with `x-`) and defines a word, `raise-my-exception` which takes a value, turned on the LED, waits one second so the user can see the LED's being on, checks whether the value is non-zero, raises `x-my-exception` if the value is zero (`averts` takes the name of an exception and raises the exception if the value on the stack is zero; compare with `triggers`, which takes the name of an exception and raises the exception if the value on the stack is non-zero), catches the exception, turns the LED off whether or not the exception has been raised or not, and then re-raises the exception with `?raise` if it is non-zero (zero as returned by `try` indicates no exception).
