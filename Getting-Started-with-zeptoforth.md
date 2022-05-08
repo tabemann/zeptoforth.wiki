@@ -207,10 +207,10 @@ Here a namespace is defined by `continue-module`, which here specifies that subs
 
 For an example of exceptions in zeptoforth, take the following:
 
-    led import  ok                                                     
-    : x-my-exception ." my exception has been raised" cr ;  ok         
-    : raise-my-exception ( x -- )  ok                                  
-      led-on dup [: 1000 ms 0<> averts x-my-exception ;] try nip led-off ?raise ;  ok
+    led import  ok
+    : x-my-exception ." my exception has been raised" cr ;  ok
+    : raise-my-exception ( x -- )  ok
+      led-on [: 1000 ms dup 0<> averts x-my-exception ;] try nip led-off ?raise ;  ok
     1 raise-my-exception  ok
     0 raise-my-exception my exception has been raised
 
