@@ -55,6 +55,8 @@ To wipe out all compiled code aside from the kernel issue the following:
     zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
      ok
 
+Note that zeptoforth is not very usable after one has done this, as much of the functionality one expects out of a Forth in zeptoforth is written in Forth outside of the zeptoforth kernel. I would only recommend doing this if one intends on rebuilding zeptoforth without rebuilding and reflashing the kernel itself.
+
 To print all words in the current namespace issue `words`, as seen below:
 
     words 
@@ -83,8 +85,6 @@ To print all words in the current namespace issue `words`, as seen below:
     d*                  dmax                dmin                dabs
     2rot                4dup                x-domain-error      pi
     [snipped for brevity]
-
-Note that zeptoforth is not very usable after one has done this, as much of the functionality one expects out of a Forth in zeptoforth is written in Forth outside of the zeptoforth kernel. I would only recommend doing this if one intends on rebuilding zeptoforth without rebuilding and reflashing the kernel itself.
 
 zeptoforth enables the definition of structures, as seen below:
 
