@@ -17,6 +17,15 @@ As zeptoforth is a variety of Forth your normal Forth operations are applicable,
 
 Note that one notable pitfall using zeptoforth compared to some other Forths such as Mecrisp-Stellaris is that in zeptoforth, `variable`s are not automatically initialized in zeptoforth, whether they are compiled to RAM or flash, and hence `variable` does not pop a value off the data stack. Also note that variables compiled to flash only become available after rebooting. When compiling to flash, the recommend approach to initialize variables is to use `init`, as will be seen later.
 
+As a bare metal Forth, zeptoforth enables direct access to the hardware from the comfort of the REPL, as shown here on the Raspberry Pi Pico (note that all LED-related examples here assume the Raspberry Pi Pico):
+
+    gpio import  ok
+    25 bit GPIO_OE_SET !  ok
+    25 bit GPIO_OUT_XOR !  ok
+    25 bit GPIO_OUT_XOR !  ok
+
+In this example we write directly to hardware registers to control the GPIO peripheral, whose registers are defined in the module `gpio`. First we initialize the LED on GPIO pin 25 of the Raspberry Pi Pico (note that this is already initialized on bootup in `full` builds of zeptoforth for the Raspberry Pi Pico, but this is for the purposes of demonstration). Then the state of GPIO pin 25 is toggled twice, turning the LED on and then turning it off again, or vice versa. 
+
 To write code that is written to flash, use `compile-to-flash`, as in the following:
 
     compile-to-flash  ok
