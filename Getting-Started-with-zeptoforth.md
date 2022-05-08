@@ -15,7 +15,7 @@ As zeptoforth is a variety of Forth your normal Forth operations are applicable,
     1 1 + . 2  ok
     :noname 10 0 ?do i . 1000 ms loop ; execute 0 1 2 3 4 5 6 7 8 9  ok
 
-For more general guides on Forth itself (note however that zeptoforth is not an ANS Forth so not all things mentioned within will transfer directly), see:
+For more general guides for beginners on Forth itself, see:
 
 * [Starting Forth](https://www.forth.com/starting-forth/)
 * [A Beginner's Guide to Forth](http://galileo.phys.virginia.edu/classes/551.jvn.fall01/primer.htm)
@@ -23,6 +23,8 @@ For more general guides on Forth itself (note however that zeptoforth is not an 
 For a more philosophical text on programing with Forth, see:
 
 * [Thinking Forth](http://thinking-forth.sourceforge.net/)
+
+Note however that zeptoforth is not an ANS Forth so not all things mentioned in these texts will transfer directly.
 
 Note that one notable pitfall using zeptoforth compared to some other Forths such as Mecrisp-Stellaris is that in zeptoforth, `variable`s are not automatically initialized in zeptoforth, whether they are compiled to RAM or flash, and hence `variable` does not pop a value off the data stack. Also note that variables compiled to flash only become available after rebooting. When compiling to flash, the recommend approach to initialize variables is to use `init`, as will be seen later.
 
@@ -288,3 +290,16 @@ For a simple example of multiprocessing on the Raspberry Pi Pico, take the follo
     ....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*.star-task @ stop dot-task @ stop  ok
 
 In this example we use `spawn-on-core` to start the stars task on core 0 (the core running on bootup) and the dots task on core 1 (the second core). On the Raspberry Pi Pico multiprocessing is symmetric and the only apparent differences from single-core operation aside from some performance considerations with regard to tasks on different cores interacting with one another are some things such as rebooting and erasing flash (as it involves rebooting) which cannot be done from the second core.
+
+It should be noted that zeptoforth has no native support for floating-point math, as not all the supported platforms, i.e. the Raspberry Pi Pico, have floating-point support, and of those that do, the Cortex-M4-based boards, i.e. the STM32F407 and STM32L476, only have hardware for supporting single-precision floating-point math. However, S31.32 fixed-point math using double cells is supported by zeptoforth. Take the following examples:
+
+    pi f. 3,1415926499  ok
+    1,0 exp f. 2,7182818271  ok
+    pi 2,0 f/ sin f. 1,0000000004  ok
+    2,0 ln f. 0,6931471810  ok
+    2,0 ln exp f. 1,9999999993  ok
+    1,0 3,0 f/ 2dup d+ f. 0,6666666665  ok
+    4,0 sqrt f. 2,0  ok
+    1,5 2,0 f* f. 3,0  ok
+
+Here we can see that S31.32 fixed-point numbers are expressed with `x,y` where `,` is the decimal point; this is because `x.y` is already traditionally used in Forth for expressing non-fixed-point double cell numbers. Also it can be seen that `d+` is used for not just double-cell addition but also S31.32 fixed-point addition because the two are equivalent; the same is true of `d-` and subtraction. On the other hand, though, there are dedicated `f*` and `f/` words for S31.32 fixed-point multiplication and division, because fixed-point multiplication and division are not interchangeable with non-fixed-point double-cell multiplication and division.
