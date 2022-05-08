@@ -47,6 +47,24 @@ To restore zeptoforth to its built image state after having compiled to flash (f
     zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
      ok
 
+zeptoforth enables the definition of structures, as seen below:
+
+    begin-structure foobar-size  ok
+      cfield: foo  ok
+      hfield: bar  ok
+      field: baz  ok
+      2field: qux  ok
+      16 +field quux  ok
+    end-structure  ok
+    foobar-size buffer: my-foobar  ok
+    0 my-foobar foo c!  ok
+    1 my-foobar bar h!  ok
+    2 my-foobar baz !  ok
+    3 4 my-foobar qux 2!  ok
+    my-foobar quux 16 5 fill  ok
+
+Here a structure is defined whose size in bytes is placed in a constant `foobar-size` and which has one byte-sized field `foo`, one halfword-sized field `bar`, one cell-sized field `baz`, one double cell-sized field `qux`, and one 16-byte-sized field `quux`. Alignment of halfword, cell, and double cell-sized fields is automatic; note that double cell-sized fields are cell-aligned, not double-cell aligned. Fields' words simply take their structure's addresses and add their offset to it, returning the address of said field within the structure in question.
+
 When writing non-trivial code, or code which one otherwise wants to control the namespace usage of, it is very useful to make use of the zeptoforth module system:
 
     begin-module foobar  ok
