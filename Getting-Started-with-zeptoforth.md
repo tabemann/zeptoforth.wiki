@@ -181,3 +181,17 @@ For a simple example of the use of locks, take the following:
     barfoobarfoobarfoobarfoobarfoobarfoobarfoobarfoobarfoobarfoobarfoobar
 
 Here `with-lock` takes an execution token to execute with the lock it is passed being locked, and afterwards releases the lock, even if an exception is raised by the execution token, which is caught and then re-raised. The same can be achieved with the use of `claim-lock` and `release-lock`, but one has to be careful to catch any raised exceptions, release the lock, and then re-raise the exception in question.
+
+For a simple example of multiprocessing on the Raspberry Pi Pico, take the following:
+
+    task import  ok
+    variable star-task  ok
+    variable dot-task  ok
+    : stars begin ." *" 1000 ms again ;  ok
+    : dots begin ." ." 250 ms again ;  ok
+    0 ' stars 256 128 512 0 spawn-on-core star-task !  ok
+    0 ' dots 256 128 512 1 spawn-on-core dot-task !  ok
+    star-task @ run dot-task @ run * ok
+    ....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*.star-task @ stop dot-task @ stop  ok
+
+In this example we use `spawn-on-core` to start the stars task on core 0 (the core running on bootup) and the dots task on core 1 (the second core). On the Raspberry Pi Pico multiprocessing is symmetric and the only apparent differences from single-core operation aside from some performance considerations with regard to tasks on different cores interacting with one another are some things such as rebooting and erasing flash (as it involves rebooting) which cannot be done from the second core.
