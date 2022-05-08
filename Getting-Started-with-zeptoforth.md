@@ -120,6 +120,27 @@ To disassemble a selected word (rather than an address range) issue `see` follow
     10027A94 4788:                            BLX R1
     [snipped for brevity]
 
+To dump memory as bytes (organized into four-byte groups) along with ASCII, use `dump`, which dumps memory from a starting address up to but not including an ending address, as seen below:
+
+    ' welcome ' welcome 256 + dump 
+    20002960  00 B5 01 B4  00 A0 01 E0  02 0D 0A 00  C0 46 04 3F  |.............F.?|
+    20002970  3E 60 06 00  01 36 04 3F  3E 60 06 78  01 BC FF F7  |>`...6.?>`.x....|
+    20002980  C8 FE 01 B4  00 A0 0B E0  17 57 65 6C  63 6F 6D 65  |.........Welcome|
+    20002990  20 74 6F 20  7A 65 70 74  6F 66 6F 72  74 68 0D 0A  | to zeptoforth..|
+    200029A0  C0 46 04 3F  3E 60 06 00  01 36 04 3F  3E 60 06 78  |.F.?>`...6.?>`.x|
+    200029B0  01 BC FF F7  AE FE 01 B4  00 A0 05 E0  0A 42 75 69  |.............Bui|
+    200029C0  6C 74 20 66  6F 72 20 00  C0 46 04 3F  3E 60 06 00  |lt for ..F.?>`..|
+    200029D0  01 36 04 3F  3E 60 06 78  01 BC FF F7  9A FE FE F7  |.6.?>`.x........|
+    200029E0  05 FF FF F7  96 FE 01 B4  00 A0 05 E0  0A 2C 20 76  |............., v|
+    200029F0  65 72 73 69  6F 6E 20 00  C0 46 04 3F  3E 60 06 00  |ersion ..F.?>`..|
+    20002A00  01 36 04 3F  3E 60 06 78  01 BC FF F7  82 FE FE F7  |.6.?>`.x........|
+    20002A10  0D FF FF F7  7E FE 01 B4  00 A0 02 E0  05 2C 20 6F  |....~........, o|
+    20002A20  6E 20 C0 46  04 3F 3E 60  06 00 01 36  04 3F 3E 60  |n .F.?>`...6.?>`|
+    20002A30  06 78 01 BC  FF F7 6D FE  FE F7 16 FF  FF F7 69 FE  |.x....m.......i.|
+    20002A40  FF F7 52 FE  01 B4 01 A0  18 E0 C0 46  2E 7A 65 70  |..R........F.zep|
+    20002A50  74 6F 66 6F  72 74 68 20  63 6F 6D 65  73 20 77 69  |toforth comes wi|
+     ok
+
 zeptoforth enables the definition of structures, as seen below:
 
     begin-structure foobar-size  ok
