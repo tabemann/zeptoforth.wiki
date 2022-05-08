@@ -47,6 +47,16 @@ To restore zeptoforth to its built image state after having compiled to flash (f
     zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
      ok
 
+To wipe out all compiled code aside from the kernel issue the following:
+
+    erase-all 
+    Welcome to zeptoforth
+    Built for rp2040, version 0.33.1, on Fri May 6 07:24:51 PM CDT 2022
+    zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
+     ok
+
+Note that zeptoforth is not very usable after one has done this, as much of the functionality one expects out of a Forth in zeptoforth is written in Forth outside of the zeptoforth kernel. I would only recommend doing this if one intends on rebuilding zeptoforth without rebuilding and reflashing the kernel itself.
+
 zeptoforth enables the definition of structures, as seen below:
 
     begin-structure foobar-size  ok
