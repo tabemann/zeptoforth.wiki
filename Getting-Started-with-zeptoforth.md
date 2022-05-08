@@ -55,6 +55,35 @@ To wipe out all compiled code aside from the kernel issue the following:
     zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
      ok
 
+To print all words in the current namespace issue `words`, as seen below:
+
+    words 
+    restore-state       edit                edit-internal       list-range
+    load-range          list                load                init
+    block               qspi                rng                 tinymt32
+    action-pool         task-pool           line-enabled?       disable-line
+    enable-line         init                line-internal       ansi-term
+    stream              rchan               schan               chan
+    fchan               sema                lock                tqueue
+    action              slock               int-map             cstr-map
+    map                 heap                pool                see-for-gas
+    see                 see-xt-for-gas      see-xt              disassemble-for-gas
+    disassemble         disassemble-internal                    init
+    s\"                 c\"                 s"                  c"
+    temp-str            temp-str-size       temp                init
+    led                 init                ms                  unused
+    task-unused         task                pio                 gpio
+    init                int-io              ms                  init
+    systick             init                atanh               acosh
+    asinh               tanh                cosh                sinh
+    f**                 acos                asin                atan2
+    atan                tan                 cos                 sin
+    ln                  lnp1                exp                 expm1
+    factorial           sqrt                fi**                2r@
+    d*                  dmax                dmin                dabs
+    2rot                4dup                x-domain-error      pi
+    [snipped for brevity]
+
 Note that zeptoforth is not very usable after one has done this, as much of the functionality one expects out of a Forth in zeptoforth is written in Forth outside of the zeptoforth kernel. I would only recommend doing this if one intends on rebuilding zeptoforth without rebuilding and reflashing the kernel itself.
 
 zeptoforth enables the definition of structures, as seen below:
