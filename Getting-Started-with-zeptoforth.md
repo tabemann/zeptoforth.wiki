@@ -86,6 +86,40 @@ To print all words in the current namespace issue `words`, as seen below:
     2rot                4dup                x-domain-error      pi
     [snipped for brevity]
 
+To disassemble a selected word (rather than an address range) issue `see` followed by the word, as seen below:
+
+    see disassemble 
+    10027A5C B500:      disassemble:          PUSH {LR}
+    10027A5E 3F04:                            SUBS R7, #$4
+    10027A60 603E:                            STR R6, [R7]
+    10027A62 2600:                            MOVS R6, #$0
+    10027A64 481E:                            LDR R0, #$10027AE0 @ 20010624
+    10027A66 6006:                            STR R6, [R0]
+    10027A68 CF40:                            LDMIA R7!, {R6}
+    10027A6A 3F04:                            SUBS R7, #$4
+    10027A6C 603E:                            STR R6, [R7]
+    10027A6E 2600:                            MOVS R6, #$0
+    10027A70 481C:                            LDR R0, #$10027AE4 @ 20010728
+    10027A72 6006:                            STR R6, [R0]
+    10027A74 CF40:                            LDMIA R7!, {R6}
+    10027A76 6838:                            LDR R0, [R7]
+    10027A78 3F08:                            SUBS R7, #$8
+    10027A7A 607E:                            STR R6, [R7, #$4]
+    10027A7C 6038:                            STR R0, [R7]
+    10027A7E 0030:                            MOVS R0, R6
+    10027A80 683E:                            LDR R6, [R7]
+    10027A82 6038:                            STR R0, [R7]
+    10027A84 6838:      3:                    LDR R0, [R7]
+    10027A86 3F08:                            SUBS R7, #$8
+    10027A88 607E:                            STR R6, [R7, #$4]
+    10027A8A 6038:                            STR R0, [R7]
+    10027A8C 0030:                            MOVS R0, R6
+    10027A8E 683E:                            LDR R6, [R7]
+    10027A90 6038:                            STR R0, [R7]
+    10027A92 4915:                            LDR R1, #$10027AE8 @ 200023B5
+    10027A94 4788:                            BLX R1
+    [snipped for brevity]
+
 zeptoforth enables the definition of structures, as seen below:
 
     begin-structure foobar-size  ok
