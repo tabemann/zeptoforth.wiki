@@ -35,7 +35,25 @@ As a bare metal Forth, zeptoforth enables direct access to the hardware from the
     25 bit GPIO_OUT_XOR !  ok
     25 bit GPIO_OUT_XOR !  ok
 
-In this example we write directly to hardware registers to control the GPIO peripheral, whose registers are defined in the module `gpio`. First we initialize the LED on GPIO pin 25 of the Raspberry Pi Pico (note that this is already initialized on bootup in `full` builds of zeptoforth for the Raspberry Pi Pico, but this is for the purposes of demonstration). Then the state of GPIO pin 25 is toggled twice, turning the LED on and then turning it off again, or vice versa. 
+In this example we write directly to hardware registers to control the GPIO peripheral, whose registers are defined in the module `gpio`. First we initialize the LED on GPIO pin 25 of the Raspberry Pi Pico (note that this is already initialized on bootup in `full` builds of zeptoforth for the Raspberry Pi Pico, but this is for the purposes of demonstration). Then the state of GPIO pin 25 is toggled twice, turning the LED on and then turning it off again, or vice versa.
+
+For a more advanced example of controlling hardware from within zeptoforth (on the Raspberry Pi Pico), consider the following example:
+
+    gpio import  ok                       
+    true 3 PADS_BANK0_PUE!  ok
+    false 3 PADS_BANK0_PDE!  ok          
+    true 3 PADS_BANK0_IE!  ok
+    true 3 PADS_BANK0_OD!  ok
+    false 2 PADS_BANK0_IE!  ok
+    false 2 PADS_BANK0_OD!  ok
+    2 bit GPIO_OE_SET !  ok
+    3 bit GPIO_OE_CLR !  ok
+    2 bit GPIO_OUT_SET !  ok
+    3 bit GPIO_IN bit@ . -1  ok
+    2 bit GPIO_OUT_CLR !  ok
+    3 bit GPIO_IN bit@ . 0  ok
+
+Here we configure GPIO pin 3 to be an input with pull-up set and GPIO pin 2 to be an output, and we set GPIO pin 2 first to high and then to low and check the input value of GPIO pin 3. Of course we have a wire connecting pins 3 and 4 (GPIO pins 2 and 3) on the Raspberry Pi Pico to one another so current can be passed from pin 3 to pin 4.
 
 To write code that is written to flash, use `compile-to-flash`, as in the following:
 
