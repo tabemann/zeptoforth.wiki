@@ -104,3 +104,24 @@ For an example of exceptions in zeptoforth, take the following:
     0 raise-my-exception my exception has been raised
 
 This example defines an exception, `x-my-exception` (by convention all exceptions in zeptoforth begin with `x-`) and defines a word, `raise-my-exception` which takes a value, turned on the LED, waits one second so the user can see the LED's being on, checks whether the value is non-zero, raises `x-my-exception` if the value is zero (`averts` takes the name of an exception and raises the exception if the value on the stack is zero; compare with `triggers`, which takes the name of an exception and raises the exception if the value on the stack is non-zero), catches the exception, turns the LED off whether or not the exception has been raised or not, and then re-raises the exception with `?raise` if it is non-zero (zero as returned by `try` indicates no exception).
+
+This example also shows the usage of quotations defined by `[:` and `;]`. Quotations are similar to anonymous words defined by `:noname` and `;` except they are defined within other word definitions, and their execution token is compiled in place as a literal.
+
+For a simple example of message-passing using rendezvous channels (aka "fchannels"), take the following:
+
+    task import  ok                                                               
+    fchan import  ok                                                              
+    variable producer-task  ok                                                    
+    variable consumer-task  ok                                                    
+    fchan-size buffer: my-fchan  ok                                               
+    : producer ( -- )  ok                                                         
+      0 begin dup [: my-fchan send-fchan ;] provide-allot-cell 1+ 1000 ms again ;  ok
+    : consumer ( -- ) begin [: my-fchan recv-fchan ;] extract-allot-cell . again ;  ok
+    my-fchan init-fchan  ok                                                       
+    0 ' producer 256 128 512 spawn producer-task !  ok                            
+    0 ' consumer 256 128 512 spawn consumer-task !  ok                            
+    producer-task @ run  ok                                                       
+    consumer-task @ run  ok                                                       
+    0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 consumer-task @ stop  ok
+
+This example prints successive integers one second at a time by generating the integers in a producer task, and then using a rendezvous channel to send the integer to a consumer task which prints it. `send-fchan` and `recv-fchan` are self-explanatory; they send data in a buffer to a rendezvous channel and receives data from a rendezvous channel and places it in a buffer, returning the length of the message received or the size of the receive buffer, whichever is smaller. `provide-allot-cell` and `extract-allot-cell` are slightly less self-explanatory. `provide-allot-cell` allots an aligned cell of space on the current task's dictionary, takes a value from the stack and writes it into that buffer, and calls an execution token, passing the address the space and its size (one cell) to the called execution token, and after the execution token returns or an exception is raised it frees the alloted space, re-raising any exception afterwards. `extract-allot-cell` is similar, except instead of taking a value off the stack and placing it in the buffer, after the execution token returns it takes the length returned by the execution token and checks if it is one cell, where then it reads the cell in the buffer and places it on the stack, otherwise it raises an exception..
