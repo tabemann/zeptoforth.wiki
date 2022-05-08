@@ -124,4 +124,21 @@ For a simple example of message-passing using rendezvous channels (aka "fchannel
     consumer-task @ run  ok                                                       
     0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 consumer-task @ stop  ok
 
-This example prints successive integers one second at a time by generating the integers in a producer task, and then using a rendezvous channel to send the integer to a consumer task which prints it. `send-fchan` and `recv-fchan` are self-explanatory; they send data in a buffer to a rendezvous channel and receives data from a rendezvous channel and places it in a buffer, returning the length of the message received or the size of the receive buffer, whichever is smaller. `provide-allot-cell` and `extract-allot-cell` are slightly less self-explanatory. `provide-allot-cell` allots an aligned cell of space on the current task's dictionary, takes a value from the stack and writes it into that buffer, and calls an execution token, passing the address the space and its size (one cell) to the called execution token, and after the execution token returns or an exception is raised it frees the alloted space, re-raising any exception afterwards. `extract-allot-cell` is similar, except instead of taking a value off the stack and placing it in the buffer, after the execution token returns it takes the length returned by the execution token and checks if it is one cell, where then it reads the cell in the buffer and places it on the stack, otherwise it raises an exception..
+This example prints successive integers one second at a time by generating the integers in a producer task, and then using a rendezvous channel to send the integer to a consumer task which prints it. `send-fchan` and `recv-fchan` are self-explanatory; they send data in a buffer to a rendezvous channel and receives data from a rendezvous channel and places it in a buffer, returning the length of the message received or the size of the receive buffer, whichever is smaller. `provide-allot-cell` and `extract-allot-cell` are slightly less self-explanatory. `provide-allot-cell` allots an aligned cell of space on the current task's dictionary, takes a value from the stack and writes it into that buffer, and calls an execution token, passing the address the space and its size (one cell) to the called execution token, and after the execution token returns or an exception is raised it frees the alloted space, re-raising any exception afterwards. `extract-allot-cell` is similar, except instead of taking a value off the stack and placing it in the buffer, after the execution token returns it takes the length returned by the execution token and checks if it is one cell, where then it reads the cell in the buffer and places it on the stack, otherwise it raises an exception.
+
+For a simple example of the use of locks, take the following:
+
+    task import  ok
+    lock import  ok
+    variable foo-task  ok
+    variable bar-task  ok
+    lock-size buffer: my-lock  ok
+    : foo ( -- ) begin [: ." foo" ;] my-lock with-lock 1000 ms again ;  ok
+    : bar ( -- ) begin [: ." bar" ;] my-lock with-lock 1000 ms again ;  ok
+    my-lock init-lock  ok
+    0 ' foo 256 128 512 spawn foo-task !  ok
+    0 ' bar 256 128 512 spawn bar-task !  ok
+    foo-task @ run bar-task @ run foo ok
+    barfoobarfoobarfoobarfoobarfoobarfoobarfoobarfoobarfoobarfoobarfoobar
+
+Here `with-lock` takes an execution to execute with the lock it is passed being locked, and afterwards releases the lock, even if an exception is raised by the execution token, which is caught and then re-raised. The same can be achieved with the use of `claim-lock` and `release-lock`, but one has to be careful to catch any raised exceptions, release the lock, and then re-raise the exception in question.
