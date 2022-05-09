@@ -39,9 +39,9 @@ In this example we write directly to hardware registers to control the GPIO peri
 
 For a more advanced example of controlling hardware from within zeptoforth (on the Raspberry Pi Pico), consider the following example:
 
-    gpio import  ok                       
+    gpio import  ok
     true 3 PADS_BANK0_PUE!  ok
-    false 3 PADS_BANK0_PDE!  ok          
+    false 3 PADS_BANK0_PDE!  ok
     true 3 PADS_BANK0_IE!  ok
     true 3 PADS_BANK0_OD!  ok
     false 2 PADS_BANK0_IE!  ok
