@@ -170,6 +170,19 @@ To dump memory as bytes (organized into four-byte groups) along with ASCII, use 
     20002A50  74 6F 66 6F  72 74 68 20  63 6F 6D 65  73 20 77 69  |toforth comes wi|
      ok
 
+It should be noted that zeptoforth has no native support for floating-point math, as not all the supported platforms, i.e. the Raspberry Pi Pico, have floating-point support, and of those that do, the Cortex-M4-based boards, i.e. the STM32F407 and STM32L476 DISCOVERY boards, only have hardware for supporting single-precision floating-point math. However, S31.32 fixed-point math using double cells is supported by zeptoforth. Take the following examples:
+
+    pi f. 3,1415926499  ok
+    1,0 exp f. 2,7182818271  ok
+    pi 2,0 f/ sin f. 1,0000000004  ok
+    2,0 ln f. 0,6931471810  ok
+    2,0 ln exp f. 1,9999999993  ok
+    1,0 3,0 f/ 2dup d+ f. 0,6666666665  ok
+    4,0 sqrt f. 2,0  ok
+    1,5 2,0 f* f. 3,0  ok
+
+Here we can see that S31.32 fixed-point numbers are expressed with `x,y` where `,` is the decimal point; this is because `x.y` is already traditionally used in Forth for expressing non-fixed-point double cell numbers. Also it can be seen that `d+` is used for not just double-cell addition but also S31.32 fixed-point addition because the two are equivalent; the same is true of `d-` and subtraction. On the other hand, though, there are dedicated `f*` and `f/` words for S31.32 fixed-point multiplication and division, because fixed-point multiplication and division are not interchangeable with non-fixed-point double-cell multiplication and division.
+
 zeptoforth enables the definition of structures, as seen below:
 
     begin-structure foobar-size  ok
@@ -308,16 +321,3 @@ For a simple example of multiprocessing on the Raspberry Pi Pico, take the follo
     ....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*.star-task @ stop dot-task @ stop  ok
 
 In this example we use `spawn-on-core` to start the stars task on core 0 (the core running on bootup) and the dots task on core 1 (the second core). On the Raspberry Pi Pico multiprocessing is symmetric and the only apparent differences from single-core operation aside from some performance considerations with regard to tasks on different cores interacting with one another are some things such as rebooting and erasing flash (as it involves rebooting) which cannot be done from the second core.
-
-It should be noted that zeptoforth has no native support for floating-point math, as not all the supported platforms, i.e. the Raspberry Pi Pico, have floating-point support, and of those that do, the Cortex-M4-based boards, i.e. the STM32F407 and STM32L476, only have hardware for supporting single-precision floating-point math. However, S31.32 fixed-point math using double cells is supported by zeptoforth. Take the following examples:
-
-    pi f. 3,1415926499  ok
-    1,0 exp f. 2,7182818271  ok
-    pi 2,0 f/ sin f. 1,0000000004  ok
-    2,0 ln f. 0,6931471810  ok
-    2,0 ln exp f. 1,9999999993  ok
-    1,0 3,0 f/ 2dup d+ f. 0,6666666665  ok
-    4,0 sqrt f. 2,0  ok
-    1,5 2,0 f* f. 3,0  ok
-
-Here we can see that S31.32 fixed-point numbers are expressed with `x,y` where `,` is the decimal point; this is because `x.y` is already traditionally used in Forth for expressing non-fixed-point double cell numbers. Also it can be seen that `d+` is used for not just double-cell addition but also S31.32 fixed-point addition because the two are equivalent; the same is true of `d-` and subtraction. On the other hand, though, there are dedicated `f*` and `f/` words for S31.32 fixed-point multiplication and division, because fixed-point multiplication and division are not interchangeable with non-fixed-point double-cell multiplication and division.
