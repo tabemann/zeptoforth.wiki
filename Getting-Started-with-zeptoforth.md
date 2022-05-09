@@ -53,7 +53,7 @@ For a more advanced example of controlling hardware from within zeptoforth (on t
     2 bit GPIO_OUT_CLR !  ok
     3 bit GPIO_IN bit@ . 0  ok
 
-Here we configure GPIO pin 3 to be an input with pull-up set and GPIO pin 2 to be an output, and we set GPIO pin 2 first to high and then to low and check the input value of GPIO pin 3. Of course we have a wire connecting pins 3 and 4 (GPIO pins 2 and 3) on the Raspberry Pi Pico to one another so current can be passed from pin 3 to pin 4.
+Here we configure GPIO pin 3 to be an input with pull-up set and GPIO pin 2 to be an output, and we set GPIO pin 2 first to high and then to low and check the input value of GPIO pin 3. Of course we have a wire connecting pins 4 and 5 (GPIO pins 2 and 3) on the Raspberry Pi Pico to one another so current can be passed from pin 4 to pin 5.
 
 To write code that is written to flash, use `compile-to-flash`, as in the following:
 
