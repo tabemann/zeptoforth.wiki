@@ -55,6 +55,30 @@ For a more advanced example of controlling hardware from within zeptoforth (on t
 
 Here we configure GPIO pin 3 to be an input with pull-up set and GPIO pin 2 to be an output, and we set GPIO pin 2 first to high and then to low and check the input value of GPIO pin 3. Of course we have a wire connecting pins 4 and 5 (GPIO pins 2 and 3) on the Raspberry Pi Pico to one another so current can be passed from pin 4 to pin 5.
 
+For an equivalent example using the new `pin` module (not in a build but in the `master` branch in git) on the Raspberry Pi Pico, take the following example:
+
+    pin import  ok
+    2 output-pin  ok
+    3 input-pin  ok
+    3 pull-up-pin  ok
+    true 2 pin!  ok
+    3 pin@ . -1  ok
+    false 2 pin!  ok
+    3 pin@ . 0  ok
+
+To see how the `pin` module works on the supported STM32 DISCOVERY boards, take the following example for the STM32L476 DISCOVERY board (other DISCOVERY boards may require the use of different GPIO pins):
+
+    pin import  ok
+    10 xe output-pin  ok
+    11 xe input-pin  ok
+    11 xe pull-up-pin  ok
+    true 10 xe pin!  ok
+    11 xe pin@ . -1  ok
+    false 10 xe pin!  ok
+    11 xe pin@ . 0  ok
+
+Note that here `10 xe` denotes PE10 and `11 xe` PE11, which are connected by a wire. (If you are wondering about `xe`, I used `xa`, `xb`, `xc`, etc. rather than `pa`, `pb`, `pc`, etc. because one of the supported MCU's has a GPIOI, and `pi` is already taken for the number 3.14159...)
+
 To write code that is written to flash, use `compile-to-flash`, as in the following:
 
     compile-to-flash  ok
