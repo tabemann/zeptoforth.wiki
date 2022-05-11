@@ -36,7 +36,7 @@ For some basic things one can do with zeptoforth, you can control LED's (except 
     green toggle-led  ok
     green toggle-led  ok
 
-This first turns the green LED on, then turns it off, then toggles it on, then toggles it off. Note that the `led` module was revamped in release 0.34.0; the above is not compatible with older versus of the `led` module. All examples using the `led` module in this guide assume release 0.34.0 or higher and a board other than the STM32F746 DISCOVERY.
+This first turns the green LED on, then turns it off, then toggles it on, then toggles it off. Note that the `led` module was revamped in release 0.34.0; the above is not compatible with older versions of the `led` module. All examples using the `led` module in this guide assume release 0.34.0 or higher and a board other than the STM32F746 DISCOVERY.
 
 As of release 0.34.0 there is also a simplified GPIO pin module, `pin`, which enables inputting and outputting digital signals over GPIO pins without having to manually manipulate peripheral registers. Take the following example on the Raspberry Pi Pico where a wire is strung between pins 4 and 5 (GPIO pins 2 and 3):
 
@@ -62,7 +62,7 @@ For a similar example on an STM32 microcontroller using STM32-type peripherals, 
     low 10 xe pin!  ok
     11 xe pin@ . 0  ok
 
-Here GPIO pin PE10 is set as an output and GPIO pin PE11 is set as a pull-up input. Afterwards, GPIO pin PE10 is set high, and a high signal is read from GPIO pin PE11. After that, GPIO pin PE10 is set low, and a low signal is read from GPIO pin PE11. Note that pins on the STM32 microcontrollers consist of a GPIO and a pin number on that GPIO; `xa` through `xi` (or on the STM32F746 through `xk`) are used to convert pin numbers to pins on the indicated GPIO from GPIOA through GPIOI (or on the STM32F746 through GPIOK). (`xa`, `xb`, `xc`, etc. is used instead of the obvious `pa`, `pb`, `pc`, etc. because `pi` is already taken for 3.14156...)
+Here GPIO pin PE10 is set as an output and GPIO pin PE11 is set as a pull-up input. Afterwards, GPIO pin PE10 is set high, and a high signal is read from GPIO pin PE11. After that, GPIO pin PE10 is set low, and a low signal is read from GPIO pin PE11. Note that pins on the STM32 microcontrollers consist of a GPIO and a pin number on that GPIO; `xa` through `xi` (or on the STM32F746 through `xk`) are used to convert pin numbers to pins on the indicated GPIO from GPIOA through GPIOI (or on the STM32F746 through GPIOK). (`xa`, `xb`, `xc`, etc. is used instead of the obvious `pa`, `pb`, `pc`, etc. because `pi` is already taken for 3.14159...)
 
 As a bare metal Forth, zeptoforth enables direct access to the hardware from the comfort of the REPL, as shown here on the Raspberry Pi Pico:
 
