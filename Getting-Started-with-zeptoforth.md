@@ -28,6 +28,42 @@ Note however that zeptoforth is not an ANS Forth so not all things mentioned in 
 
 Note that one notable pitfall using zeptoforth compared to some other Forths such as Mecrisp-Stellaris is that in zeptoforth, `variable`s are not automatically initialized in zeptoforth, whether they are compiled to RAM or flash, and hence `variable` does not pop a value off the data stack. Also note that variables compiled to flash only become available after rebooting. When compiling to flash, the recommended approach to initialize variables is to use `init`, as will be seen later.
 
+For some basic things one can do with zeptoforth, you can control LED's (except on the STM32F746 DISCOVERY), as seen with the following:
+
+    led import  ok
+    on green led!  ok
+    off green led!  ok
+    green toggle-led  ok
+    green toggle-led  ok
+
+This first turns the green LED on, then turns it off, then toggles it on, then toggles it off. Note that the `led` module was revamped in release 0.34.0; the above is not compatible with older versus of the `led` module.
+
+As of release 0.34.0 there is also a simplified GPIO pin module, `pin`, which enables inputting and outputting digital signals over GPIO pins without having to manually manipulate peripheral registers. Take the following example on the Raspberry Pi Pico where a wire is strung between pins 4 and 5 (GPIO pins 2 and 3):
+
+    pin import  ok
+    2 output-pin  ok
+    3 input-pin  ok
+    3 pull-up-pin  ok
+    high 2 pin!  ok
+    3 pin@ . -1  ok
+    low 2 pin!  ok
+    3 pin@ . 0  ok
+
+Here GPIO pin 2 is set as an output and GPIO pin 3 is set as a pull-up input. Afterwards, GPIO pin 2 is set high, and a high signal is read from GPIO pin 3. After that, GPIO pin 2 is set low, and a low signal is read from GPIO pin 3. Note that on the Raspberry Pi Pico GPIO pins are simple integers, but GPIO pins are not numbered like the pins on the Raspberry Pi Pico itself (hence why GPIO pin 2 is pin 4 and GPIO pin 3 is pin 5 — pin 3 is a ground, and GPIO pins are counted from 0 while pins are counted from 1).
+
+For a similar example on an STM32 microcontroller using STM32-type peripherals, consider the following example on the STM32L476 DISCOVERY where a wire is strung between PE10 and PE11:
+
+    pin import  ok
+    10 xe output-pin  ok
+    11 xe input-pin  ok
+    11 xe pull-up-pin  ok
+    high 10 xe pin!  ok
+    11 xe pin@ . -1  ok
+    low 10 xe pin!  ok
+    11 xe pin@ . 0  ok
+
+Here GPIO pin PE10 is set as an output and GPIO pin PE11 is set as a pull-up input. Afterwards, GPIO pin PE10 is set high, and a high signal is read from GPIO pin PE11. After that, GPIO pin PE10 is set low, and a low signal is read from GPIO pin PE11. Note that pins on the STM32 microcontrollers consist of a GPIO and a pin number on that GPIO; `xa` through `xi` (or on the STM32F746 through `xk`) are used to convert pin numbers to pins on the indicated GPIO from GPIOA through GPIOI (or on the STM32F746 through GPIOK). (`xa`, `xb`, `xc`, etc. is used instead of the obvious `pa`, `pb`, `pc`, etc. because `pi` is already taken for 3.14156...)
+
 As a bare metal Forth, zeptoforth enables direct access to the hardware from the comfort of the REPL, as shown here on the Raspberry Pi Pico (note that all LED-related examples here assume the Raspberry Pi Pico):
 
     gpio import  ok
@@ -37,7 +73,7 @@ As a bare metal Forth, zeptoforth enables direct access to the hardware from the
 
 In this example we write directly to hardware registers to control the GPIO peripheral, whose registers are defined in the module `gpio`. First we initialize the LED on GPIO pin 25 of the Raspberry Pi Pico (note that this is already initialized on bootup in `full` builds of zeptoforth for the Raspberry Pi Pico, but this is for the purposes of demonstration). Then the state of GPIO pin 25 is toggled twice, turning the LED on and then turning it off again, or vice versa.
 
-For a more advanced example of controlling hardware from within zeptoforth (on the Raspberry Pi Pico), consider the following example:
+For a more advanced example of controlling hardware registers from within zeptoforth (on the Raspberry Pi Pico), consider the following example:
 
     gpio import  ok
     true 3 PADS_BANK0_PUE!  ok
@@ -54,30 +90,6 @@ For a more advanced example of controlling hardware from within zeptoforth (on t
     3 bit GPIO_IN bit@ . 0  ok
 
 Here we configure GPIO pin 3 to be an input with pull-up set and GPIO pin 2 to be an output, and we set GPIO pin 2 first to high and then to low and check the input value of GPIO pin 3. Of course we have a wire connecting pins 4 and 5 (GPIO pins 2 and 3) on the Raspberry Pi Pico to one another so current can be passed from pin 4 to pin 5.
-
-For an equivalent example using the new `pin` module (not in a build but in the `master` branch in git) on the Raspberry Pi Pico, take the following example:
-
-    pin import  ok
-    2 output-pin  ok
-    3 input-pin  ok
-    3 pull-up-pin  ok
-    true 2 pin!  ok
-    3 pin@ . -1  ok
-    false 2 pin!  ok
-    3 pin@ . 0  ok
-
-To see how the `pin` module works on the supported STM32 DISCOVERY boards, take the following example for the STM32L476 DISCOVERY board (other DISCOVERY boards may require the use of different GPIO pins):
-
-    pin import  ok
-    10 xe output-pin  ok
-    11 xe input-pin  ok
-    11 xe pull-up-pin  ok
-    true 10 xe pin!  ok
-    11 xe pin@ . -1  ok
-    false 10 xe pin!  ok
-    11 xe pin@ . 0  ok
-
-Note that here `10 xe` denotes PE10 and `11 xe` PE11, which are connected by a wire. (If you are wondering about `xe`, I used `xa`, `xb`, `xc`, etc. rather than `pa`, `pb`, `pc`, etc. because one of the supported MCU's has a GPIOI, and `pi` is already taken for the number 3.14159...)
 
 To write code that is written to flash, use `compile-to-flash`, as in the following:
 
