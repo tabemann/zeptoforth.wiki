@@ -36,7 +36,7 @@ For some basic things one can do with zeptoforth, you can control LED's (except 
     green toggle-led  ok
     green toggle-led  ok
 
-This first turns the green LED on, then turns it off, then toggles it on, then toggles it off. Note that the `led` module was revamped in release 0.34.0; the above is not compatible with older versus of the `led` module.
+This first turns the green LED on, then turns it off, then toggles it on, then toggles it off. Note that the `led` module was revamped in release 0.34.0; the above is not compatible with older versus of the `led` module. All examples using the `led` module in this guide assume release 0.34.0 or higher and a board other than the STM32F746 DISCOVERY.
 
 As of release 0.34.0 there is also a simplified GPIO pin module, `pin`, which enables inputting and outputting digital signals over GPIO pins without having to manually manipulate peripheral registers. Take the following example on the Raspberry Pi Pico where a wire is strung between pins 4 and 5 (GPIO pins 2 and 3):
 
@@ -64,7 +64,7 @@ For a similar example on an STM32 microcontroller using STM32-type peripherals, 
 
 Here GPIO pin PE10 is set as an output and GPIO pin PE11 is set as a pull-up input. Afterwards, GPIO pin PE10 is set high, and a high signal is read from GPIO pin PE11. After that, GPIO pin PE10 is set low, and a low signal is read from GPIO pin PE11. Note that pins on the STM32 microcontrollers consist of a GPIO and a pin number on that GPIO; `xa` through `xi` (or on the STM32F746 through `xk`) are used to convert pin numbers to pins on the indicated GPIO from GPIOA through GPIOI (or on the STM32F746 through GPIOK). (`xa`, `xb`, `xc`, etc. is used instead of the obvious `pa`, `pb`, `pc`, etc. because `pi` is already taken for 3.14156...)
 
-As a bare metal Forth, zeptoforth enables direct access to the hardware from the comfort of the REPL, as shown here on the Raspberry Pi Pico (note that all LED-related examples here assume the Raspberry Pi Pico):
+As a bare metal Forth, zeptoforth enables direct access to the hardware from the comfort of the REPL, as shown here on the Raspberry Pi Pico:
 
     gpio import  ok
     25 bit GPIO_OE_SET !  ok
@@ -265,19 +265,19 @@ Note that a common idiom used in zeptoforth when compiling to the `forth` module
 
     continue-module forth  ok
       led import  ok 
-      : blinky begin led-toggle 500 ms key? until ;  ok
+      : blinky begin green toggle-led 500 ms key? until ;  ok
     end-module  ok
-    led-toggle unable to parse: led-toggle
+    toggle-led unable to parse: toggle-led
     blinky  ok
 
-Here a namespace is defined by `continue-module`, which here specifies that subsequent definitions are to be added to the `forth` module. Once `end-module` is reached any modules imported within the module continuation are unimported, so `led-toggle` is not left in the namespace, but any words defined between `continue-module` and `end-module` are defined in the default module.
+Here a namespace is defined by `continue-module`, which here specifies that subsequent definitions are to be added to the `forth` module. Once `end-module` is reached any modules imported within the module continuation are unimported, so `toggle-led` is not left in the namespace, but any words defined between `continue-module` and `end-module` are defined in the default module.
 
 For an example of exceptions in zeptoforth, take the following:
 
     led import  ok
     : x-my-exception ." my exception has been raised" cr ;  ok
     : raise-my-exception ( x -- )  ok
-      led-on [: 1000 ms dup 0<> averts x-my-exception ;] try nip led-off ?raise ;  ok
+      on green led! [: 1000 ms dup 0<> averts x-my-exception ;] try nip off green led! ?raise ;  ok
     1 raise-my-exception  ok
     0 raise-my-exception my exception has been raised
 
@@ -302,7 +302,7 @@ For a simple example of multitasking, take the following:
     task import  ok
     led import  ok
     variable blinky-task  ok
-    0 :noname begin led-toggle 500 ms again ; 256 128 512 spawn blinky-task !  ok
+    0 :noname begin green toggle-led 500 ms again ; 256 128 512 spawn blinky-task !  ok
     blinky-task @ run  ok
     blinky-task @ stop  ok
 
