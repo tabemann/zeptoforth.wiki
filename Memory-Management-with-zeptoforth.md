@@ -2,7 +2,7 @@ Memory management with zeptoforth is provided by the dictionary for each task, h
 
 The dictionary space of a given task in RAM may be used like a stack, with positive allotments being used to allot space and negative allotments being used to free space within a task's dictionary space. For this purpose exists the words `with-allot` and `with-aligned-allot`, both with the signature ( bytes xt -- ), which allot a space of size *bytes* from the dictionary space of the current task in RAM, places its address on the stack, executes *xt*, catching any exceptions, restores `ram-here` to its original address, and if an exception had been raised re-raises it; the difference between the two is that `with-allot` does not concern itself with alignment while `with-aligned-allot` ensures that the alloted block of memory it places in the stack is cell-aligned. It is highly recommended one use these words for temporarily alloting space on a task's dictionary space in RAM rather than attempting to do so manually. Note that when one is temporarily alloting space one must not compile any words, constants, variables, or buffers to the current task's dictionary space in RAM or otherwise undefined results may occur.
 
-The heap allocator enables allocating, resizing, and freeing arbitrary multiples of a given block size (minus one cell to store the allocation size) within a heap. Any number of independent heaps may exist within the RAM of a system; e.g. the line editor has its own dedicated heap for storing its history. The heap allocator is in the `heap` module. It should be noted that the heap allocator is *not* task-safe, and if the user wishes to use it from multiple tasks they must protect it with a lock. Also note that the heap allocator is not deterministic in its time usage on allocating, resizing, or freeing so it should not be used within code with significant realtime considerations.
+The heap allocator enables allocating, resizing, and freeing arbitrary multiples of a given block size (minus one cell to store the allocation size) within a heap. Any number of independent heaps may exist within the RAM of a system; e.g. the line editor has its own dedicated heap for storing its history. The heap allocator is in the `heap` module. It should be noted that the heaps are *not* task-safe, and if the user wishes to use a heap from multiple tasks they must protect it with a lock. Also note that the heap allocator is not deterministic in its time usage on allocating, resizing, or freeing so it should not be used within code with significant realtime considerations.
 
 The heap allocator differs from the heap allocator in ANS Forth/Forth 2012 in that no single global heap is assumed and the user has to manually initialize any given heap they wish to use. The heap to use is passed into the words `allocate`, `free`, and `resize` manually. Also, instead of returning an error flag as does the heap allocator in ANS Forth/Forth 2012, an exception is raised on allocation failure instead.
 
@@ -24,7 +24,7 @@ Here we allot (from the main task's dictionary) and initialize a heap `my-heap` 
 
 Note that the size of any block of memory as allocated in memory is restricted to a multiple of the heap's block size minus one cell. Block sizes themselves are rounded up to the next cell if they are not a multiple of a cell, and have a minimum size of three cells (due to unused blocks requiring three cells for their internal management data).
 
-The pool allocator a much lighter-weight allocation mechanism that is faster than the heap allocator and is deterministic; its primary downside compared to the heap allocator is that it may only allocate fixed sized blocks of memory at a time, so if one needs less memory that how much memory it is configured to allocate then memory will be wasted and one will not be able to allocate more memory than this fixed memory block size. Just like with the heap allocator, multiple memory pools may exist within a system, and one must pass the pool to `pool-allocate`, `pool-free`, and `pool-add`. Note that after a pool allocator is initialized memory must be manually added to the pool, as initializing a pool allocator only initializes its header without actually adding any space to allocate to it.
+The pool allocator a much lighter-weight allocation mechanism that is faster than the heap allocator and is deterministic; its primary downside compared to the heap allocator is that it may only allocate fixed sized blocks of memory at a time, so if one needs less memory that how much memory it is configured to allocate then memory will be wasted and one will not be able to allocate more memory than this fixed memory block size. Just like with the heap allocator, multiple memory pools may exist within a system, and one must pass the pool to `allocate-pool`, `free-pool`, and `add-pool`. Note that after a pool allocator is initialized memory must be manually added to the pool, as initializing a pool allocator only initializes its header without actually adding any space to allocate to it. It should be noted that pools are not concurrency-safe, so locks must be used if a pool is to be used from multiple tasks.
 
 Take the following example:
 
@@ -34,25 +34,25 @@ Take the following example:
     pool-size buffer: my-pool  ok
     buffer-size buffer: my-buffer  ok
     block-size my-pool init-pool  ok
-    my-buffer buffer-size my-pool pool-add  ok
-    my-pool pool-allocate dup h.8 constant block0 20011074 ok
-    my-pool pool-allocate dup h.8 constant block1 20011084 ok
-    my-pool pool-allocate dup h.8 constant block2 20011094 ok
-    my-pool pool-allocate dup h.8 constant block3 200110A4 ok
-    my-pool pool-allocate dup h.8 constant block4 00000000 ok
-    block0 my-pool pool-free  ok
-    block1 my-pool pool-free  ok
-    block2 my-pool pool-free  ok
-    block3 my-pool pool-free  ok
-    my-pool pool-allocate dup h.8 constant block0 20011074 ok
-    my-pool pool-allocate dup h.8 constant block1 20011084 ok
-    my-pool pool-allocate dup h.8 constant block2 20011094 ok
-    my-pool pool-allocate dup h.8 constant block3 200110A4 ok
-    my-pool pool-allocate dup h.8 constant block4 00000000 ok
+    my-buffer buffer-size my-pool add-pool  ok
+    my-pool allocate-pool dup h.8 constant block0 20011074 ok
+    my-pool allocate-pool dup h.8 constant block1 20011084 ok
+    my-pool allocate-pool dup h.8 constant block2 20011094 ok
+    my-pool allocate-pool dup h.8 constant block3 200110A4 ok
+    my-pool allocate-pool dup h.8 constant block4 allocate failed
+    block0 my-pool free-pool  ok
+    block1 my-pool free-pool  ok
+    block2 my-pool free-pool  ok
+    block3 my-pool free-pool  ok
+    my-pool allocate-pool dup h.8 constant block0 20011074 ok
+    my-pool allocate-pool dup h.8 constant block1 20011084 ok
+    my-pool allocate-pool dup h.8 constant block2 20011094 ok
+    my-pool allocate-pool dup h.8 constant block3 200110A4 ok
+    my-pool allocate-pool dup h.8 constant block4 allocate failed
 
-Here we create a pool `my-pool` with a block size of 16 bytes and a buffer `my-buffer` with a size of 64 bytes. We then the buffer to the pool. We then successfully allocate four blocks from the pool, with 0 returned when we attempt to allocate a fifth block, indicating failure. Then we free all four blocks we had allocated. We repeat this process, and can see that we can allocate all the blocks we had freed again.
+Here we create a pool `my-pool` with a block size of 16 bytes and a buffer `my-buffer` with a size of 64 bytes. We then the buffer to the pool. We then successfully allocate four blocks from the pool, with an exception raised when we attempt to allocate a fifth block, indicating failure. Then we free all four blocks we had allocated. We repeat this process, and can see that we can allocate all the blocks we had freed again.
 
-Temporary allocators are mainly used for cases where one needs to transiently store data and one can ensure that less live data will exist than a total quantity. They are used for storing strings parsed at the REPL, where the size of the temporary allocator is greater than the maximum size of a single line of input on the REPL. This enables the user to use words such as `s"`, `c"`, `s\"`, and `c\"` from the comfort of the REPL rather than having to create a non-transient word to contain such strings. As
+Temporary allocators are mainly used for cases where one needs to transiently store data and one can ensure that less live data will exist than a total quantity. They are used for storing strings parsed at the REPL, where the size of the temporary allocator is greater than the maximum size of a single line of input on the REPL. This enables the user to use words such as `s"`, `c"`, `s\"`, and `c\"` from the comfort of the REPL rather than having to create a non-transient word to contain such strings. Temporary allocators simply allocate space in the last-used space within their buffer, and when they reach the end of the buffer they wrap around, without any consideration of the data that may already be there. Like the other allocation constructions mentioned here, temporary allocators are not concurrency-safe, so they need to be protected with locks if they are to be used from multiple tasks.
 
 An example of the use of temporary allocators is as follows:
 
