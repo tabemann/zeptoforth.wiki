@@ -281,10 +281,10 @@ Note that a common idiom used in zeptoforth when compiling to the `forth` module
       led import  ok 
       : blinky begin green toggle-led 500 ms key? until ;  ok
     end-module  ok
-    green toggle-led unable to parse: toggle-led
+    green toggle-led unable to parse: green
     blinky  ok
 
-Here a namespace is defined by `continue-module`, which here specifies that subsequent definitions are to be added to the `forth` module. Once `end-module` is reached any modules imported within the module continuation are unimported, so `toggle-led` is not left in the namespace, but any words defined between `continue-module` and `end-module` are defined in the default module.
+Here a namespace is defined by `continue-module`, which here specifies that subsequent definitions are to be added to the `forth` module. Once `end-module` is reached any modules imported within the module continuation are unimported, so `green` (and `toggle-led`) is not left in the namespace, but any words defined between `continue-module` and `end-module` are defined in the default module.
 
 # Exceptions
 
