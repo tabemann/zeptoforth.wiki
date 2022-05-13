@@ -1,8 +1,12 @@
+# Introduction
+
 zeptoforth is a priority-scheduled preemptive multitasking Forth, and on the RP2040 also a symmetric multiprocessing Forth, which is able to make full use of both processor cores on the RP2040. It provides a range of intertask synchronization/communication constructs, including locks, semaphores, queue channels, rendezvous channels, bidirectional channels (like rendezvous channels, but also with a built-in synchronous reply), byte streams (like queue channels, but specialized for the efficient transfer of sequences of bytes), "simple" channels (simplified channels designed for use with interrupt service routines), and "simple" locks (simplified locks designed for use with very short lock acquisitions where latency is more important than ensuring order). It also has an "action" scheduler, which provides lightweight asynchronous execution with message-passing within a single task.
 
 Being priority-scheduled, each task has a priority. Priorities may be from -32768 to 32767, with lower values indicating lower priorities and higher values indicating higher priorities. At all times, except during an interrupt service routine or a critical section, the tasks with the highest priority that are ready to execute will execute.
 
 Within that set of tasks multitasking is *not* round robin, but rather the highest priority task closest to the head of a given processor core's task schedule priority queue will execute until it either executes `pause` or it exhausts its time slice, where then it is placed at the rear of the tasks of the same priority in said priority queue. Tasks that are blocked do not give up their place in the task priority queue, so tasks that are blocked and then become unblocked are favored over other tasks of the same priority to execute. Note that tasks which do not have anything to do at a given point in time should execute `pause` so as to relinquish their place in the task schedule to another task rather than taking up processor time until it finally exhausts its time slice.
+
+# Spawning and Running Tasks
 
 Tasks are created on the current task's core with `spawn` ( xn ... x0 argument-count xt dictionary-size stack-size return-stack-size -- task ). On the RP2040 task are created on an arbitrary core with `spawn-on-core` ( xn ... x0 argument-count xt dictionary-size stack-size return-stack-size core -- task ). The task is initialized to execute *xt* and *argument-count* arguments *x0* through *xn* are placed on its stack such that *x0* is on the top of its stack. *core* is simply the core index of the core the task is to execute on, which on the RP2040 may be 0 or 1. Note that tasks are *not* executing when they are initially created. On the RP2040 the main task, the task created on bootup, runs on core 0. No special actions are needed to boot core 1 on the RP2040; all that is needed is to spawn a task on it with `spawn-on-core`.
 
@@ -28,6 +32,8 @@ For a basic example of multitasking under zeptoforth, consider the following:
 
 Here we initialize and then start three tasks at four second intervals, each of which prints numbers 0 through 24 at one second intervals. The tasks then terminate once they print out 24.
 
+# Multiprocessing
+
 For a basic example of multiprocessing on the RP2040, take the following:
 
     task import  ok                      
@@ -41,6 +47,8 @@ For a basic example of multiprocessing on the RP2040, take the following:
     .*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*...
 
 Here we initialize and then start two tasks, one on core 0 which prints a star every second 25 times, and one on core 1 that prints a dot every quarter second 100 times.
+
+# Locks
 
 For a basic example of the use of locks, take the following:
 
@@ -58,6 +66,8 @@ For a basic example of the use of locks, take the following:
     barfoobarfoobarfoobarfoobarfoobarfoobarfoobarfoobarfoobarfoobarfoobar
 
 Here `with-lock` takes an execution token to execute with the lock it is passed being locked, and afterwards releases the lock, even if an exception is raised by the execution token, which is caught and then re-raised. The lock ensures that both tasks do not attempt to write to the console simultaneous, which has the potential to cause garbled output. The same can be achieved with the use of `claim-lock` and `release-lock`, but one has to be careful to catch any raised exceptions, release the lock, and then re-raise the exception in question.
+
+# Queue Channels
 
 For a basic example of message-passing using queue channels, take the following:
 
@@ -80,6 +90,8 @@ For a basic example of message-passing using queue channels, take the following:
 This example prints successive integers one second at a time by generating the integers in a producer task, and then using a queue channel to send the integer to a consumer task which prints it. `send-chan` and `recv-chan` are self-explanatory; they send data in a buffer to a queue channel and receives data from a queuue channel and places it in a buffer, returning the length of the message received or the size of the receive buffer, whichever is smaller.
 
 `provide-allot-cell` and `extract-allot-cell` are slightly less self-explanatory. `provide-allot-cell` allots an aligned cell of space on the current task's dictionary, takes a value from the stack and writes it into that buffer, and calls an execution token, passing the address the space and its size (one cell) to the called execution token, and after the execution token returns or an exception is raised it frees the alloted space, re-raising any exception afterwards. `extract-allot-cell` is similar, except instead of taking a value off the stack and placing it in the buffer, after the execution token returns it takes the length returned by the execution token and checks if it is one cell, where then it reads the cell in the buffer and places it on the stack, otherwise it raises an exception.
+
+# Rendezvous Channels
 
 For a basic example of message-passing using rendezvous channels (aka "fchannels"), take the following:
 
