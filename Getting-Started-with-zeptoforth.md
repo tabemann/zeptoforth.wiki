@@ -1,3 +1,5 @@
+# Introduction
+
 First, obtain a supported piece of hardware, if you do not have one already. For the purposes of trying out zeptoforth, if you do not already have supported hardware, I would highly suggest getting a Raspberry Pi Pico — they are quite inexpensive, and compared to the other supported hardware they are easy to obtain at the present. Note that you will need to solder header pins onto a Raspberry Pi Pico, unless you find someone who is selling Raspberry Pi Pico's with pre-soldered pins, which will inevitably be at a premium cost-wise. If a you already have more than one kind of supported hardware, there are trade-offs — the Raspberry Pi Pico supports multiprocessing, unlike the other supported hardware, but has poorer performance due to having Cortex-M0+ cores rather than a Cortex-M4 or Cortex-M7 core and due to its use of external Quad SPI flash combined with a limited-size (16K) XIP flash cache. Unless performance is at a premium, I would recommend installing it on your Raspberry Pi Pico because if you manage to burn out the flash on it from extensive re-flashing (I actually accomplished this dubious achievement) you will be able to obtain another Raspberry Pi Pico to replace it, whereas STM32F407, STM32L476, and STM32F746 DISCOVERY boards are essentially irreplaceable at the present.
 
 Then, [build/install zeptoforth and bring up the zeptoforth console](https://github.com/tabemann/zeptoforth/wiki/Installing-and-Building-zeptoforth-and-Using-the-zeptoforth-Console) on said hardware. Once you have a terminal session with the console up, you should see the following or something similar (it will vary based on what platform you are using, which version of zeptoforth you are using, and when zeptoforth's kernel was compiled):
@@ -25,6 +27,8 @@ For a more philosophical text on programing with Forth, see:
 Note however that zeptoforth is not an ANS Forth so not all things mentioned in these texts will transfer directly.
 
 Note that one notable pitfall using zeptoforth compared to some other Forths such as Mecrisp-Stellaris is that in zeptoforth, `variable`s are not automatically initialized in zeptoforth, whether they are compiled to RAM or flash, and hence `variable` does not pop a value off the data stack. Also note that variables compiled to flash only become available after rebooting. When compiling to flash, the recommended approach to initialize variables is to use `init`, as will be seen later.
+
+# Basic Peripherals
 
 For some basic things one can do with zeptoforth, you can control LED's (except on the STM32F746 DISCOVERY), as seen with the following:
 
@@ -62,6 +66,8 @@ For a similar example on an STM32 microcontroller using STM32-type peripherals, 
 
 Here GPIO pin PE10 is set as an output and GPIO pin PE11 is set as a pull-up input. Afterwards, GPIO pin PE10 is set high, and a high signal is read from GPIO pin PE11. After that, GPIO pin PE10 is set low, and a low signal is read from GPIO pin PE11. Note that pins on the STM32 microcontrollers consist of a GPIO and a pin number on that GPIO; `xa` through `xi` (or on the STM32F746 through `xk`) are used to convert pin numbers to pins on the indicated GPIO from GPIOA through GPIOI (or on the STM32F746 through GPIOK). (`xa`, `xb`, `xc`, etc. is used instead of the obvious `pa`, `pb`, `pc`, etc. because `pi` is already taken for 3.14159...)
 
+# More Advanced Peripherals
+
 As a bare metal Forth, zeptoforth enables direct access to the hardware from the comfort of the REPL, as shown here on the Raspberry Pi Pico:
 
     gpio import  ok
@@ -88,6 +94,8 @@ For a more advanced example of controlling hardware registers from within zeptof
     3 bit GPIO_IN bit@ . 0  ok
 
 Here we configure GPIO pin 3 to be an input with pull-up set and GPIO pin 2 to be an output, and we set GPIO pin 2 first to high and then to low and check the input value of GPIO pin 3. Of course we have a wire connecting pins 4 and 5 (GPIO pins 2 and 3) on the Raspberry Pi Pico to one another so current can be passed from pin 4 to pin 5.
+
+# Writing to Flash
 
 To write code that is written to flash, use `compile-to-flash`, as in the following:
 
@@ -119,6 +127,8 @@ To wipe out all compiled code aside from the kernel issue the following:
      ok
 
 Note that zeptoforth is not very usable after one has done this, as much of the functionality one expects out of a Forth in zeptoforth is written in Forth outside of the zeptoforth kernel. I would only recommend doing this if one intends on rebuilding zeptoforth without rebuilding and reflashing the kernel itself.
+
+# Some Basic Developer Tools
 
 To print all words in the current namespace issue `words`, as seen below:
 
@@ -204,6 +214,8 @@ To dump memory as bytes (organized into four-byte groups) along with ASCII, use 
     20002A50  74 6F 66 6F  72 74 68 20  63 6F 6D 65  73 20 77 69  |toforth comes wi|
      ok
 
+# Math
+
 It should be noted that zeptoforth has no native support for floating-point math, as not all the supported platforms, i.e. the Raspberry Pi Pico, have floating-point support, and of those that do, the Cortex-M4-based boards, i.e. the STM32F407 and STM32L476 DISCOVERY boards, only have hardware for supporting single-precision floating-point math. However, S31.32 fixed-point math using double cells is supported by zeptoforth. Take the following examples:
 
     pi f. 3,1415926499  ok
@@ -216,6 +228,8 @@ It should be noted that zeptoforth has no native support for floating-point math
     1,5 2,0 f* f. 3,0  ok
 
 Here we can see that S31.32 fixed-point numbers are expressed with `x,y` where `,` is the decimal point; this is because `x.y` is already traditionally used in Forth for expressing non-fixed-point double cell numbers. Also it can be seen that `d+` is used for not just double-cell addition but also S31.32 fixed-point addition because the two are equivalent; the same is true of `d-` and subtraction. On the other hand, though, there are dedicated `f*` and `f/` words for S31.32 fixed-point multiplication and division, because fixed-point multiplication and division are not interchangeable with non-fixed-point double-cell multiplication and division.
+
+# Structures
 
 zeptoforth enables the definition of structures, as seen below:
 
@@ -234,6 +248,8 @@ zeptoforth enables the definition of structures, as seen below:
     my-foobar quux 16 5 fill  ok
 
 Here a structure is defined whose size in bytes is placed in a constant `foobar-size` and which has one byte-sized field `foo`, one halfword-sized field `bar`, one cell-sized field `baz`, one double cell-sized field `qux`, and one 16-byte-sized field `quux`. Alignment of halfword, cell, and double cell-sized fields is automatic; note that double cell-sized fields are cell-aligned, not double-cell aligned. Fields' words simply take their structure's addresses and add their offset to it, returning the address of said field within the structure in question.
+
+# Modules
 
 When writing non-trivial code, or code which one otherwise wants to control the namespace usage of, it is very useful to make use of the zeptoforth module system:
 
@@ -270,6 +286,8 @@ Note that a common idiom used in zeptoforth when compiling to the `forth` module
 
 Here a namespace is defined by `continue-module`, which here specifies that subsequent definitions are to be added to the `forth` module. Once `end-module` is reached any modules imported within the module continuation are unimported, so `toggle-led` is not left in the namespace, but any words defined between `continue-module` and `end-module` are defined in the default module.
 
+# Exceptions
+
 For an example of exceptions in zeptoforth, take the following:
 
     led import  ok
@@ -281,7 +299,11 @@ For an example of exceptions in zeptoforth, take the following:
 
 This example defines an exception, `x-my-exception` (by convention all exceptions in zeptoforth begin with `x-`) and defines a word, `raise-my-exception` which takes a value, turns on the LED, waits one second so the user can see the LED's being on, checks whether the value is non-zero, raises `x-my-exception` if the value is zero (`averts` takes the name of an exception and raises the exception if the value on the stack is zero; compare with `triggers`, which takes the name of an exception and raises the exception if the value on the stack is non-zero), catches the exception with `try` (which is passed the execution token of the code the exception to be caught is raised within), turns the LED off whether or not the exception has been raised or not, and then re-raises the exception with `?raise` if it is non-zero (zero as returned by `try` indicates no exception).
 
+# Quotations
+
 This example also shows the usage of quotations defined by `[:` and `;]`. Quotations are similar to anonymous words defined by `:noname` and `;` except they are defined within other word definitions, and their execution token is compiled in place as a literal.
+
+# Initialization and Turnkey Operation
 
 To initialize state (e.g. variables) on bootup or provide turnkey operation, define the word `init` in flash. Any `init` must, as the first thing it does, call `init` to initialize any other state needed; failing to do so will break zeptoforth, as there is critical setup which is done by preexisting `init` words. Then, in your `init` initialize whatever state you need initialize. If turnkey operation is desired, then after all initialization is complete implement your turnkey functionality. Take the following:
 
@@ -294,6 +316,8 @@ To initialize state (e.g. variables) on bootup or provide turnkey operation, def
     Built for rp2040, version 0.33.1, on Fri May 6 07:24:51 PM CDT 2022
     zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
      ok
+
+# Basic Multitasking
 
 For a simple example of multitasking, take the following:
 
