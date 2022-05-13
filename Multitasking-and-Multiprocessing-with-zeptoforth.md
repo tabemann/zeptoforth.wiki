@@ -59,6 +59,28 @@ For a basic example of the use of locks, take the following:
 
 Here `with-lock` takes an execution token to execute with the lock it is passed being locked, and afterwards releases the lock, even if an exception is raised by the execution token, which is caught and then re-raised. The lock ensures that both tasks do not attempt to write to the console simultaneous, which has the potential to cause garbled output. The same can be achieved with the use of `claim-lock` and `release-lock`, but one has to be careful to catch any raised exceptions, release the lock, and then re-raise the exception in question.
 
+For a basic example of message-passing using queue channels, take the following:
+
+    chan import  ok
+    task import  ok
+    cell constant element-size  ok
+    4 constant element-count  ok
+    element-size element-count chan-size buffer: my-chan  ok
+    element-size element-count my-chan init-chan  ok
+    variable value  ok
+    0 value !  ok
+    : put value @ [: my-chan send-chan ;] provide-allot-cell 1 value +! ;  ok
+    : get [: my-chan recv-chan ;] extract-allot-cell . ;  ok
+    : producer 256 0 ?do put loop ;  ok
+    : consumer begin get again ;  ok
+    0 ' producer 256 128 512 spawn run  ok
+    0 ' consumer 256 128 512 spawn run  ok
+    0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149 150 151 152 153 154 155 156 157 158 159 160 161 162 163 164 165 166 167 168 169 170 171 172 173 174 175 176 177 178 179 180 181 182 183 184 185 186 187 188 189 190 191 192 193 194 195 196 197 198 199 200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216 217 218 219 220 221 222 223 224 225 226 227 228 229 230 231 232 233 234 235 236 237 238 239 240 241 242 243 244 245 246 247 248 249 250 251 252 253 254 255
+
+This example prints successive integers one second at a time by generating the integers in a producer task, and then using a queue channel to send the integer to a consumer task which prints it. `send-chan` and `recv-chan` are self-explanatory; they send data in a buffer to a queue channel and receives data from a queuue channel and places it in a buffer, returning the length of the message received or the size of the receive buffer, whichever is smaller.
+
+`provide-allot-cell` and `extract-allot-cell` are slightly less self-explanatory. `provide-allot-cell` allots an aligned cell of space on the current task's dictionary, takes a value from the stack and writes it into that buffer, and calls an execution token, passing the address the space and its size (one cell) to the called execution token, and after the execution token returns or an exception is raised it frees the alloted space, re-raising any exception afterwards. `extract-allot-cell` is similar, except instead of taking a value off the stack and placing it in the buffer, after the execution token returns it takes the length returned by the execution token and checks if it is one cell, where then it reads the cell in the buffer and places it on the stack, otherwise it raises an exception.
+
 For a basic example of message-passing using rendezvous channels (aka "fchannels"), take the following:
 
     task import  ok                                                               
@@ -76,6 +98,6 @@ For a basic example of message-passing using rendezvous channels (aka "fchannels
     consumer-task @ run  ok                                                       
     0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 consumer-task @ stop  ok
 
-This example prints successive integers one second at a time by generating the integers in a producer task, and then using a rendezvous channel to send the integer to a consumer task which prints it. `send-fchan` and `recv-fchan` are self-explanatory; they send data in a buffer to a rendezvous channel and receives data from a rendezvous channel and places it in a buffer, returning the length of the message received or the size of the receive buffer, whichever is smaller.
+This example prints successive integers one second at a time by generating the integers in a producer task, and then using a rendezvous channel to send the integer to a consumer task which prints it. `send-fchan` and `recv-fchan` are similar to `send-chan` and `recv-chan`; they send data in a buffer to a rendezvous channel and receives data from a rendezvous channel and places it in a buffer, returning the length of the message received or the size of the receive buffer, whichever is smaller.
 
-`provide-allot-cell` and `extract-allot-cell` are slightly less self-explanatory. `provide-allot-cell` allots an aligned cell of space on the current task's dictionary, takes a value from the stack and writes it into that buffer, and calls an execution token, passing the address the space and its size (one cell) to the called execution token, and after the execution token returns or an exception is raised it frees the alloted space, re-raising any exception afterwards. `extract-allot-cell` is similar, except instead of taking a value off the stack and placing it in the buffer, after the execution token returns it takes the length returned by the execution token and checks if it is one cell, where then it reads the cell in the buffer and places it on the stack, otherwise it raises an exception.
+The main difference between `send-fchan` and `recv-fchan` on one hand and `send-chan` and `recv-chan` on the other hand is that `send-fchan` and `recv-fchan` are synchronous and involve a handshake between the sending and receiving tasks, whereas `send-chan` blocks until there is room in the queue channel and the places the message at the end of the queue channel and `recv-chan` blocks until there is a message in the queue channel and then takes the message off the head of the queue channel.
