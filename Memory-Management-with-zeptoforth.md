@@ -2,6 +2,32 @@ Memory management with zeptoforth is provided by the dictionary for each task, h
 
 The dictionary space of a given task in RAM may be used like a stack, with positive allotments being used to allot space and negative allotments being used to free space within a task's dictionary space. For this purpose exists the words `with-allot` and `with-aligned-allot`, both with the signature ( bytes xt -- ), which allot a space of size *bytes* from the dictionary space of the current task in RAM, places its address on the stack, executes *xt*, catching any exceptions, restores `ram-here` to its original address, and if an exception had been raised re-raises it; the difference between the two is that `with-allot` does not concern itself with alignment while `with-aligned-allot` ensures that the alloted block of memory it places in the stack is cell-aligned. It is highly recommended one use these words for temporarily alloting space on a task's dictionary space in RAM rather than attempting to do so manually. Note that when one is temporarily alloting space one must not compile any words, constants, variables, or buffers to the current task's dictionary space in RAM or otherwise undefined results may occur.
 
+For an example of the use of `with-aligned-allot` take the following:
+
+    : test  ok
+      16 [:  ok
+        h.8 space  ok
+        16 [:  ok
+          h.8 space  ok
+          16 [:  ok
+            h.8 space  ok
+          ;] with-aligned-allot  ok
+        ;] with-aligned-allot  ok
+      ;] with-aligned-allot  ok
+      8 [:  ok           
+        h.8 space  ok
+        8 [:  ok
+          h.8 space  ok
+          8 [:  ok
+            h.8 space  ok
+          ;] with-aligned-allot  ok
+        ;] with-aligned-allot  ok
+      ;] with-aligned-allot  ok
+    ;  ok
+    test 20011100 20011110 20011120 20011100 20011108 20011110  ok
+
+Here we can see how the dictionary address put on the stack by `with-aligned-allot` behaves like an upward-growing stack, with the dictionary pointer increasing by the specified amount (along with alignment) for each call to `with-aligned-allot` and decreasing back to its original value afterwards.
+
 The heap allocator enables allocating, resizing, and freeing arbitrary multiples of a given block size (minus one cell to store the allocation size) within a heap. Any number of independent heaps may exist within the RAM of a system; e.g. the line editor has its own dedicated heap for storing its history. The heap allocator is in the `heap` module. It should be noted that the heaps are *not* task-safe, and if the user wishes to use a heap from multiple tasks they must protect it with a lock. Also note that the heap allocator is not deterministic in its time usage on allocating, resizing, or freeing so it should not be used within code with significant realtime considerations.
 
 The heap allocator differs from the heap allocator in ANS Forth/Forth 2012 in that no single global heap is assumed and the user has to manually initialize any given heap they wish to use. The heap to use is passed into the words `allocate`, `free`, and `resize` manually. Also, instead of returning an error flag as does the heap allocator in ANS Forth/Forth 2012, an exception is raised on allocation failure instead.
