@@ -218,3 +218,36 @@ Take the following example of byte streams in use:
     0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF
 
 Here we allot and initialize a byte stream with a buffer of size 32 along with the necessary send and receive buffers, which are 16 bytes and 4 bytes in size respectively, with the send buffer being initialized to the string `0123456789ABCDEF`. Then we start a consumer task which continually receives from the byte stream and prints what it receives to the console. After that we start a producer task which every second prints a newline and then sends four repeats of `0123456789ABCDEF` to the byte stream (which in total are larger than the buffer of the byte stream) for a total of four times, which in turn are received and printed by the consumer task. In the process of this, the consumer task blocks when the byte stream is empty, and the producer task blocks when it cannot send its full send buffer to the byte stream due to there not being enough room its buffer for it.
+
+# Interrupt Service Routine-safe "Simple" Channels
+
+A "simple" channel is a queue channel that is interrupt service routine-safe as long as non-blocking operations are used within the interrupt service routines in question. Other than that they are roughly the same externally as normal queue channel except that no ordering is maintained for tasks waiting on them, so lower-priority tasks may be serviced before higher-priority tasks, and tasks of the same priority are not treated in a first-come-first-served fashion. When used with tasks they generally get poorer performance than normal queue channels, so it is recommended that one use normal queue channels except when using them from within interrupt service routines is necessary.
+
+Take the following example:
+
+    task import  ok
+    schan import  ok
+    8 constant element-count  ok
+    cell constant element-size  ok
+    element-size element-count schan-size buffer: my-schan  ok
+    element-size element-count my-schan init-schan  ok
+    variable producer0-task  ok
+    variable producer1-task  ok
+    variable consumer-task  ok
+    : producer ( n -- )  ok
+      dup 32 + swap begin 2dup > while  ok
+        [: dup [: my-schan send-schan-no-block ;] provide-allot-cell ;] try 0= if  ok
+          2 +  ok
+        then  ok
+      repeat 2drop  ok
+    ;  ok
+    : consumer ( -- ) begin [: my-schan recv-schan ;] extract-allot-cell . again ;  ok
+    0 1 ' producer 256 128 512 spawn producer0-task !  ok
+    1 1 ' producer 256 128 512 spawn producer1-task !  ok
+    0 ' consumer 256 128 512 spawn consumer-task !  ok
+    consumer-task @ run producer0-task @ run producer1-task @ run 0 2 4 6 8  ok
+    10 1 12 3 14 16 18 20 22 24 26 28 30 5 7 9 11 13 15 17 19 21 23 25 27 29 31
+
+Here a "simple" channel with an element count of eight (note that it is internally increased to nine, so one element is always wasted) and an element size of one cell is alloted and initialized. Then two producers are spawned, one which counts even numbers from 0 to 30 and one which counts odd numbers from 1 to 31. Then a consumer is spawned, which receives messages from the simple channel and prints their values to the console.
+
+Note that these producers use the non-blocking `send-schan-no-block`, which raises `x-would-block` if it were called and would have to block were it to send a message to the "simple" channel were it a blocking operation, either due to the "simple" channel being full or due to another task simultaneously attempting to send a message to the "simple" channel. To safely use "simple" channel within an interrupt service routine one must use such non-blocking operations. On the other hand, tasks can use blocking operations such as `recv-schan`.
