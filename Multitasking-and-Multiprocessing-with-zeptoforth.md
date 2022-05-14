@@ -52,7 +52,7 @@ For an example of code that uses multiple priority levels, take the following:
     high-task @ run low-task @ run  ok         
     ......****.....****.....****.....****......****.....****reboot
 
-Here we have two task, one of high priority that prints stars and one of low priority that prints dots. While printing both stars and dots they busy-loop to attempt to monopolize the CPU. However, the star-printing task regularly uses `ms` to wait a minute at a time, during which it relinquishes control of the CPU, allowing the dot-printing task to print dots. When the star-printing task is printing stars, however, as it is busy-looping and of a higher priority than the dot-printing task, only stars will be printed, because the dot-printing task will not have any control over the CPU for that period due to being of a lower priority.
+Here we have two task, one of high priority that prints stars and one of low priority that prints dots. While printing both stars and dots they busy-loop to attempt to monopolize the CPU. However, the star-printing task regularly uses `ms` to wait a second at a time, during which it relinquishes control of the CPU, allowing the dot-printing task to print dots. When the star-printing task is printing stars, however, as it is busy-looping and of a higher priority than the dot-printing task, only stars will be printed, because the dot-printing task will not have any control over the CPU for that period due to being of a lower priority.
 
 # Multiprocessing
 
