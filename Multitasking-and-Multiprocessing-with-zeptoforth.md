@@ -219,7 +219,7 @@ Take the following example of byte streams in use:
 
 Here we allot and initialize a byte stream with a buffer of size 32 along with the necessary send and receive buffers, which are 16 bytes and 4 bytes in size respectively, with the send buffer being initialized to the string `0123456789ABCDEF`. Then we start a consumer task which continually receives from the byte stream and prints what it receives to the console. After that we start a producer task which every second prints a newline and then sends four repeats of `0123456789ABCDEF` to the byte stream (which in total are larger than the buffer of the byte stream) for a total of four times, which in turn are received and printed by the consumer task. In the process of this, the consumer task blocks when the byte stream is empty, and the producer task blocks when it cannot send its full send buffer to the byte stream due to there not being enough room its buffer for it.
 
-# Interrupt Service Routine-safe "Simple" Channels
+# Interrupt Service Routine-Safe "Simple" Channels
 
 A "simple" channel is a queue channel that is interrupt service routine-safe as long as non-blocking operations are used within the interrupt service routines in question. Other than that they are roughly the same externally as normal queue channel except that no ordering is maintained for tasks waiting on them, so lower-priority tasks may be serviced before higher-priority tasks, and tasks of the same priority are not treated in a first-come-first-served fashion. When used with tasks they generally get poorer performance than normal queue channels, so it is recommended that one use normal queue channels except when using them from within interrupt service routines is necessary.
 
