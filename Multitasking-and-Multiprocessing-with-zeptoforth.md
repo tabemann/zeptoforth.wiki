@@ -2,10 +2,6 @@
 
 zeptoforth is a priority-scheduled preemptive multitasking Forth, and on the RP2040 also a symmetric multiprocessing Forth, which is able to make full use of both processor cores on the RP2040. It provides a range of intertask synchronization/communication constructs, including locks, semaphores, queue channels, rendezvous channels, bidirectional channels (like rendezvous channels, but also with a built-in synchronous reply), byte streams (like queue channels, but specialized for the efficient transfer of sequences of bytes), "simple" channels (simplified channels designed for use with interrupt service routines), and "simple" locks (simplified locks designed for use with very short lock acquisitions where latency is more important than ensuring order). It also has an "action" scheduler, which provides lightweight asynchronous execution with message-passing within a single task.
 
-Being priority-scheduled, each task has a priority. Priorities may be from -32768 to 32767, with lower values indicating lower priorities and higher values indicating higher priorities. At all times, except during an interrupt service routine or a critical section, the tasks with the highest priority that are ready to execute will execute.
-
-Within that set of tasks multitasking is *not* round robin, but rather the highest priority task closest to the head of a given processor core's task schedule priority queue will execute until it either executes `pause` or it exhausts its time slice, where then it is placed at the rear of the tasks of the same priority in said priority queue. Tasks that are blocked do not give up their place in the task priority queue, so tasks that are blocked and then become unblocked are favored over other tasks of the same priority to execute. Note that tasks which do not have anything to do at a given point in time should execute `pause` so as to relinquish their place in the task schedule to another task rather than taking up processor time until it finally exhausts its time slice.
-
 # Spawning and Running Tasks
 
 Tasks are created on the current task's core with `spawn` ( xn ... x0 argument-count xt dictionary-size stack-size return-stack-size -- task ). On the RP2040 task are created on an arbitrary core with `spawn-on-core` ( xn ... x0 argument-count xt dictionary-size stack-size return-stack-size core -- task ). The task is initialized to execute *xt* and *argument-count* arguments *x0* through *xn* are placed on its stack such that *x0* is on the top of its stack. *core* is simply the core index of the core the task is to execute on, which on the RP2040 may be 0 or 1. Note that tasks are *not* executing when they are initially created. On the RP2040 the main task, the task created on bootup, runs on core 0. No special actions are needed to boot core 1 on the RP2040; all that is needed is to spawn a task on it with `spawn-on-core`.
@@ -31,6 +27,32 @@ For a basic example of multitasking under zeptoforth, consider the following:
     4 8 0 5 9 1 6 10 2 7 11 3 8 12 4 9 13 5 10 14 6 11 15 7 16 12 8 13 17 9 14 18 10 15 19 11 16 20 12 17 21 13 18 22 14 19 23 15 20 24 16 21 17 22 18 23 19 24 20 21 22 23 24
 
 Here we initialize and then start three tasks at four second intervals, each of which prints numbers 0 through 24 at one second intervals. The tasks then terminate once they print out 24.
+
+# Priorities and Scheduling
+
+Being priority-scheduled, each task has a priority. Priorities may be from -32768 to 32767, with lower values indicating lower priorities and higher values indicating higher priorities. At all times, except during an interrupt service routine or a critical section, the tasks with the highest priority that are ready to execute will execute.
+
+Within that set of tasks multitasking is *not* round robin, but rather the highest priority task closest to the head of a given processor core's task schedule priority queue will execute until it either executes `pause` or it exhausts its time slice, where then it is placed at the rear of the tasks of the same priority in said priority queue. Tasks that are blocked do not give up their place in the task priority queue, so tasks that are blocked and then become unblocked are favored over other tasks of the same priority to execute. Note that tasks which do not have anything to do at a given point in time should execute `pause` so as to relinquish their place in the task schedule to another task rather than taking up processor time until it finally exhausts its time slice.
+
+For an example of code that uses multiple priority levels, take the following:
+
+    task import  ok                          
+    variable high-task  ok                   
+    variable low-task  ok                    
+    : do-high  ok                            
+      1 current-task task-priority!  ok
+      begin  ok
+        1000 ms 4 0 do ." *" 1000000 0 do loop loop  ok
+      again ;  ok
+    : do-low  ok
+      0 current-task task-priority!  ok
+      begin ." ." 1000000 0 do loop again ;  ok
+    0 ' do-high 256 128 512 spawn high-task !  ok
+    0 ' do-low 256 128 512 spawn low-task !  ok
+    high-task @ run low-task @ run  ok         
+    ......****.....****.....****.....****......****.....****reboot
+
+Here we have two task, one of high priority that prints stars and one of low priority that prints dots. While printing both stars and dots they busy-loop to attempt to monopolize the CPU. However, the star-printing task regularly uses `ms` to wait a minute at a time, during which it relinquishes control of the CPU, allowing the dot-printing task to print dots. When the star-printing task is printing stars, however, as it is busy-looping and of a higher priority than the dot-printing task, only stars will be printed, because the dot-printing task will not have any control over the CPU for that period due to being of a lower priority.
 
 # Multiprocessing
 
