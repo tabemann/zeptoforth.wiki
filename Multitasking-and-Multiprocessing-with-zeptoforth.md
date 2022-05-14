@@ -48,6 +48,28 @@ For a basic example of multiprocessing on the RP2040, take the following:
 
 Here we initialize and then start two tasks, one on core 0 which prints a star every second 25 times, and one on core 1 that prints a dot every quarter second 100 times.
 
+# Time
+
+The current time since bootup can be gotten by executing `systick-counter` in the `systick` module. This is the number of ticks, which are typically 100 microseconds in length, since bootup. Note that turning off interrupts (with `disable-int` or even when writing to or erasing flash) for extended periods of time may cause `systick-counter` to fail to increment properly for those periods of time.
+
+There are two primary words used to suspend a task for a set period of time. The simplest is `ms` ( milliseconds -- ), which takes a number of milliseconds (which are normally equivalent to 10 ticks) and suspends the current task for that period of time. More complex is `delay` ( start-tick delay-ticks task -- ), which delays *task* for *delay-ticks* after *start-tick*. Note that there is `last-delay` ( task -- start-ticks delay-ticks ), which returns the starting tick and the number of delay ticks for which *task* was last delayed (including through the use of `ms`).
+
+# Timeouts
+
+All blocking operations other than `ms` and `delay` may have a timeout set for them in ticks through setting the user variable `timeout`, where then after the start of the operation if a time greater than `timeout` ticks passes, interrupts being disabled aside, the exception `x-timed-out` is raised.
+
+    task import  ok                                                               
+    fchan import  ok                                                              
+    fchan-size buffer: my-fchan  ok                                               
+    my-fchan init-fchan  ok
+    : consumer  ok
+      100000 timeout !  ok
+      begin [: my-fchan recv-fchan ;] extract-allot-cell . again ;  ok
+    0 ' consumer 256 128 512 spawn run  ok
+    block timed out
+
+Here we create a consumer that first sets a timeout of ten seconds and then attempts to receive from a rendezvous channel, but no task sends to the rendezvous channel, so after ten seconds pass `x-timed-out` is raised.
+
 # Locks
 
 Locks (also known as mutexes) enforce mutual exclusion, typically over a structure or resource of one kind or another, and provide queues of tasks waiting for the locks in question to be released. In zeptoforth recursive locking is not allowed; when it does occur an exception is raised.
@@ -251,3 +273,7 @@ Take the following example:
 Here a "simple" channel with an element count of eight (note that it is internally increased to nine, so one element is always wasted) and an element size of one cell is alloted and initialized. Then two producers are spawned, one which counts even numbers from 0 to 30 and one which counts odd numbers from 1 to 31. Then a consumer is spawned, which receives messages from the simple channel and prints their values to the console.
 
 Note that these producers use the non-blocking `send-schan-no-block`, which raises `x-would-block` if it were called and would have to block were it to send a message to the "simple" channel were it a blocking operation, either due to the "simple" channel being full or due to another task simultaneously attempting to send a message to the "simple" channel. To safely use "simple" channel within an interrupt service routine one must use such non-blocking operations. On the other hand, tasks can use blocking operations such as `recv-schan`.
+
+# "Simple" Locks
+
+"Simple" Locks are externally like ordinary locks, except that they are lower-overhead than ordinary locks, that they do not maintain an orderly queue of waiting tasks, and they do not handle priority inversion. They are used primarily for the construction of other multitasking synchronization and communication mechanisms, including ordinary locks. They are not recommended for maintaining mutual exclusion for any period of time but rather are meant to be used only momentarily, where longer blocking is provided by other means.
