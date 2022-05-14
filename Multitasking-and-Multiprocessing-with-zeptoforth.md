@@ -67,6 +67,24 @@ For a basic example of the use of locks, take the following:
 
 Here `with-lock` takes an execution token to execute with the lock it is passed being locked, and afterwards releases the lock, even if an exception is raised by the execution token, which is caught and then re-raised. The lock ensures that both tasks do not attempt to write to the console simultaneous, which has the potential to cause garbled output. The same can be achieved with the use of `claim-lock` and `release-lock`, but one has to be careful to catch any raised exceptions, release the lock, and then re-raise the exception in question.
 
+# Semaphores
+
+Semaphores in zeptoforth are typical semaphores, and may be unlimited or have a limit on how high a value they may have (a semaphore with a limit of one is a *binary semaphore*). They can also be initialized with a starting value. Any number of tasks may wait on a semaphore, and these tasks form a priority queue sorted first by priority, with higher priorities being closer to the head of the priority queue, and then by order of *taking* the semaphore, with tasks that took the semaphore earlier being closer to the head of the priority queue. *Giving* a semaphore increments the value of the semaphore up to the limit of the semaphore, if a limit is set, and if the value of the semaphore is less than zero wakes up the task at the head of the priority queue and removes the task from it. *Taking* a semaphore decrements the value of the semaphore, and if the value of the semaphore is then less than zero, the task doing the taking is blocked until a task readies it through a matching *give*.
+
+For an example of semaphores in action, take the following example:
+
+    task import  ok
+    sema import  ok
+    sema-size buffer: my-sema  ok
+    no-sema-limit 0 my-sema init-sema  ok
+    0 :noname begin my-sema take ." *** " again ; 256 128 512 spawn run  ok
+    my-sema give  ok
+    *** my-sema give  ok
+    *** my-sema give  ok
+    *** my-sema broadcast  ok
+    *** 
+
+Here we allot a semaphore and initialize it with no limit and an initial value of zero. Then we create a task which repeatedly *takes* the semaphore, and after being unblocked prints out `*** ` to the console. Then we *give* the semaphore three times, after which `*** ` is printed each time. Finally, we *broadcast* on the semaphore, which unblocks all tasks waiting on the semaphore and sets the value of the semaphore to zero if it had been less than that; after this `*** ` is printed again.
 # Queue Channels
 
 For a basic example of message-passing using queue channels, take the following:
