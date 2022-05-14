@@ -140,6 +140,8 @@ This example prints successive integers one second at a time by generating the i
 
 # Rendezvous Channels
 
+Rendezvous channels are synchronous channels with no buffer that involve a handshake between the sending and the receiving tasks; if a task attempts to send on one and there is no task waiting to receive on it, it will wait until a task receives on it, and likewise if a task attempts to receive on one and there is no task waiting to send on it, it will wait until a task sends on it. Tasks waiting to send or receive on rendezvous channels are stored in priority queues ordered first by the priorities of the task in question, with tasks of higher priority sorted closer to the head of the priority queue in question, and then by the order in which they attempted to send or receive, with tasks waiting longer sorted closer to the head of the priority queue in question.
+
 For a basic example of message-passing using rendezvous channels (aka "fchannels"), take the following:
 
     task import  ok                                                               
@@ -160,3 +162,24 @@ For a basic example of message-passing using rendezvous channels (aka "fchannels
 This example prints successive integers one second at a time by generating the integers in a producer task, and then using a rendezvous channel to send the integer to a consumer task which prints it. `send-fchan` and `recv-fchan` are similar to `send-chan` and `recv-chan`; they send data in a buffer to a rendezvous channel and receives data from a rendezvous channel and places it in a buffer, returning the length of the message received or the size of the receive buffer, whichever is smaller.
 
 The main difference between `send-fchan` and `recv-fchan` on one hand and `send-chan` and `recv-chan` on the other hand is that `send-fchan` and `recv-fchan` are synchronous and involve a handshake between the sending and receiving tasks, whereas `send-chan` blocks until there is room in the queue channel and the places the message at the end of the queue channel and `recv-chan` blocks until there is a message in the queue channel and then takes the message off the head of the queue channel.
+
+# Bidirectional Channels
+
+Bidirectional channels are very similar to rendezvous channels, but instead of being unidirectional they always incorporate a reply from the receiving message. They have better performance than using two rendezvous channels separately, and ensure that for any given message sent the reply will always come next, before any other messages are sent. The queues for sending and receiving tasks are in priority queues sorted just like those for rendezvous channels, but only one task may wait to receive a reply at a time. Note that tasks may not send or receive on bidirectional channels until a currently pending reply is sent; rather they are always enqueued in this case.
+
+For a simple example of bidirectional channels in action, take the following:
+
+    task import  ok
+    rchan import  ok
+    rchan-size buffer: my-rchan  ok
+    my-rchan init-rchan  ok
+    : consumer begin [: my-rchan recv-rchan ;] extract-allot-cell  ok
+                     [: my-rchan reply-rchan ;] provide-allot-cell again ;  ok
+    : producer 32 0 ?do  ok
+                 i [: [: my-rchan send-rchan ;] extract-allot-cell ;]  ok
+                 provide-allot-cell . loop ;  ok
+    0 ' consumer 256 128 512 spawn run  ok
+    0 ' producer 256 128 512 spawn run  ok
+    0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 
+
+This example involves a producer task sending numbers 0 through 31 to a consumer task via a bidirectional channel, which then receives the values and replies the same values back, which are then received by the sending task which then prints them to the console.
