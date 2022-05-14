@@ -50,6 +50,10 @@ Here we initialize and then start two tasks, one on core 0 which prints a star e
 
 # Locks
 
+Locks (also known as mutexes) enforce mutual exclusion, typically over a structure or resource of one kind or another, and provide queues of tasks waiting for the locks in question to be released. In zeptoforth recursive locking is not allowed; when it does occur an exception is raised.
+
+Note that locks in zeptoforth provide protection against a situation known has *priority inversion*, where a higher-priority task is waiting for a lock to be released by a lower-priority task. This is achieved by an algorithm known as *priority inheritance*, that when a higher-priority task attempts to claim a lock held by a lower-priority task, the lower-priority task is temporarily elevated in priority such that it matches the higher-priority task in priority until the lower-priority task releases the lock in question.
+
 For a basic example of the use of locks, take the following:
 
     task import  ok
@@ -183,3 +187,34 @@ For a simple example of bidirectional channels in action, take the following:
     0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 
 
 This example involves a producer task sending numbers 0 through 31 to a consumer task via a bidirectional channel, which then receives the values and replies the same values back, which are then received by the sending task which then prints them to the console.
+
+# Byte Streams
+
+Byte streams are like queue channels, except they involve arbitrary sequences of bytes rather than discrete messages which may be sent or received in any number up to the size of the byte stream's internal buffer.
+
+Take the following example of byte streams in use:
+
+    task import  ok                                                               
+    stream import  ok                                                             
+    32 constant stream-buf-size  ok
+    16 constant send-buf-size  ok
+    4 constant recv-buf-size  ok
+    stream-buf-size stream-size buffer: my-stream  ok
+    send-buf-size buffer: send-buf  ok
+    recv-buf-size buffer: recv-buf  ok
+    s" 0123456789ABCDEF" send-buf swap move  ok
+    stream-buf-size my-stream init-stream  ok
+    : consumer begin recv-buf dup recv-buf-size my-stream recv-stream type again ;  ok
+    : producer  ok
+      4 0 ?do  ok
+        cr 4 0 ?do send-buf send-buf-size my-stream send-stream loop 1000 ms  ok
+      loop ;  ok
+    0 ' consumer 256 128 512 spawn run  ok
+    0 ' producer 256 128 512 spawn run  ok
+    
+    0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF
+    0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF
+    0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF
+    0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF
+
+Here we allot and initialize a byte stream with a buffer of size 32 along with the necessary send and receive buffers, which are 16 bytes and 4 bytes in size respectively, with the send buffer being initialized to the string `0123456789ABCDEF`. Then we start a consumer task which continually receives from the byte stream and prints what it receives to the console. After that we start a producer task which every second prints a newline and then sends four repeats of `0123456789ABCDEF` to the byte stream (which in total are larger than the buffer of the byte stream) for a total of four times, which in turn are received and printed by the consumer task. In the process of this, the consumer task blocks when the byte stream is empty, and the producer task blocks when it cannot send its full send buffer to the byte stream due to there not being enough room its buffer for it.
