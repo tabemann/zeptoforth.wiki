@@ -73,18 +73,47 @@ Semaphores in zeptoforth are typical semaphores, and may be unlimited or have a 
 
 For an example of semaphores in action, take the following example:
 
-    task import  ok
-    sema import  ok
-    sema-size buffer: my-sema  ok
-    no-sema-limit 0 my-sema init-sema  ok
+    task import  ok                                                    
+    sema import  ok                                                    
+    sema-size buffer: my-sema  ok                                      
+    no-sema-limit 0 my-sema init-sema  ok                              
     0 :noname begin my-sema take ." *** " again ; 256 128 512 spawn run  ok
+    0 :noname begin my-sema take ." xxx " again ; 256 128 512 spawn run  ok
     my-sema give  ok
     *** my-sema give  ok
+    xxx my-sema give  ok
     *** my-sema give  ok
-    *** my-sema broadcast  ok
-    *** 
+    xxx my-sema broadcast  ok
+    *** xxx 
 
-Here we allot a semaphore and initialize it with no limit and an initial value of zero. Then we create a task which repeatedly *takes* the semaphore, and after being unblocked prints out `*** ` to the console. Then we *give* the semaphore three times, after which `*** ` is printed each time. Finally, we *broadcast* on the semaphore, which unblocks all tasks waiting on the semaphore and sets the value of the semaphore to zero if it had been less than that; after this `*** ` is printed again.
+Here we allot a semaphore and initialize it with no limit and an initial value of zero. Then we create two tasks which repeatedly *take* the semaphore, the first which after being unblocked prints out `***` to the console and the second which after being unblocked prints out `xxx` to the console. Then we *give* the semaphore four times, after which `***`, `xxx`, `***`, and `xxx` are printed, in that order, showing how the ordering of queued tasks is maintained. Finally, we *broadcast* on the semaphore, which unblocks all tasks waiting on the semaphore and sets the value of the semaphore to zero if it had been less than that; after this `***` and `xxx` are both printed.
+
+# Task Notifications
+
+Task notifications provide a lightweight way of signaling to individual tasks, with higher performance than semaphores and the ability to set cell-sized values in up to 32 *mailboxes* but with the limitations that only one task may be signaled at a time and that multiple notifications before a task waits for notifications will be treated as single notification except with regard to its effect on the mailboxes in question. Notifications always concern particular mailboxes and may either leave the value of the mailboxes in question as is, may set them to fixed values, or may use an execution token to update the value of the mailbox in question relative to its previous value. Before task notifications may be used, a task must be initialized to use a buffer containing a set number, up to 32, of cell-sized mailboxes.
+
+For an example of task notifications in action, take the following:
+
+    task import  ok                                                     
+    2 constant mailbox-count  ok                                        
+    mailbox-count cells buffer: mailboxes  ok                           
+    mailboxes mailbox-count cells 0 fill  ok                            
+    variable consumer  ok                                               
+    0 :noname begin 0 wait-notify . again ; 256 128 512 spawn consumer !  ok
+    mailboxes mailbox-count consumer @ config-notify  ok                
+    consumer @ run  ok
+    0 consumer @ notify 0  ok
+    0 consumer @ notify 0  ok
+    1 consumer @ notify  ok
+    1 0 consumer @ notify-set 1  ok
+    2 0 consumer @ notify-set 2  ok
+    3 1 consumer @ notify-set  ok
+    ' 1+ 0 consumer @ notify-update 3  ok
+    ' 1+ 0 consumer @ notify-update 4  ok
+    ' 1+ 1 consumer @ notify-update  ok
+
+Here we first initialize space for two mailboxes, then we create a task which waits on mailbox 0 with `wait-notify`, which returns the new value of the mailbox once the task is notified, and prints out its said value then, after which we initialize mailboxes for that task and subsequently run it. Then we use `notify` to simply notify mailbox 0 on the task twice, causing it to wake up and print out the contents of mailbox 0 (which we had initialized to zero). When we notify mailbox 1 on the task nothing happens, because the task is not waiting on mailbox 1. Then we notify mailbox 0 while setting its value to 1 and then 2, which wakes up the task each time and causes it to print out the new values of mailbox 0. When we notify mailbox 0 while setting its value to 3, nothing happens on the surface even though the value of the mailbox is set to 3 behind the scenes. Afterwards, we notify mailbox 0 while incrementing its value twice, which wakes up the task each time and cause it to print out the new values of mailbox 0, 3 and 4. Finally, we notify mailbox 1 while incrementing its value, which does nothing except increment the value of mailbox 1 to 4.
+
 # Queue Channels
 
 For a basic example of message-passing using queue channels, take the following:
