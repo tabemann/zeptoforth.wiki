@@ -317,6 +317,8 @@ To initialize state (e.g. variables) on bootup or provide turnkey operation, def
     zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
      ok
 
+Here we first initialize on bootup everything else that needs initialization before this point. Afterwards, we initialize the variable `counter` that had been compiled to flash to zero. Finally, we print out the value of `counter`, wait one second, and then increment it until the user presses a key. Once the user presses a key, the welcome message is displayed and the user is presented with the REPL.
+
 # Basic Multitasking
 
 For a simple example of multitasking, take the following:
