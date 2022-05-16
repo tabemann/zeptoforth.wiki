@@ -95,11 +95,11 @@ This word sets the parameters for controlling the shading process, specifically 
       begin
         blinker-max-input-shade @ 0 ?do
           blinker-shade!
-          linker-step-delay @ systick-counter current-task delay
+          systick-counter linker-step-delay @ current-task delay
         loop
         0 blinker-max-input-shade @ ?do	
           blinker-shade!
-          linker-step-delay @ systick-counter current-task delay
+          systick-counter linker-step-delay @ current-task delay
         -1 +loop
       again
     ;
