@@ -95,3 +95,32 @@ For an example of reading successive characters off a serial connection, conside
     test-read FOOBAR ok
 
 After configuring PB6 and PB7 we in a loop check whether bytes are available to be read on USART1; when they are, we read them and emit them to the console (swdcom in this case). Once a key is pressed on the console, we exit out of the loop and then dispose of the key that was read off the console. In this case we entered `FOOBAR` at the terminal emulator (note this will not echo anything on the terminal emulator) and this was printed on the console.
+
+# Analog-to-Digital Converters
+
+Analog-to-digital converters (ADC's) are supported on all of the supported platforms. This includes support for built-in internal temperature sensor, Vrefint voltage, and Vbat voltage ADC channels, even though on some of the supported platforms these are not all usable simultaneously. Note that all of the supported platforms make use of 12-bit ADC results, even if the underlying hardware optionally supports less precision.
+
+STM32F407, STM32F746, and STM32L476 microcontrollers provide three ADC's whereas RP2040 and STM32F411 microcontrollers only provide one ADC. STM32F407, STM32F746, and STM32L476 microcontrollers' ADC's are numbered 1 through 3, whereas the RP2040's ADC is numbered 0 and the STM32F411's ADC is numbered 1. `default-adc` is 1 on all platforms except for the RP2040, where it is 0. All internal ADC channels on the supported platforms are on `default-adc`.
+
+Take the following example of reading the internal temperature sensor ADC channel from a Raspberry Pi Pico:
+
+    Welcome to zeptoforth
+    Built for rp2040, version 0.42.1.1, on Sun Jun 19 06:54:05 PM CDT 2022
+    zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
+     ok
+    adc import  ok
+    temp-adc-chan default-adc adc@ . 883  ok
+
+Here we read the ADC channel `temp-adc-chan` on `default-adc` (which is 0 on the RP2040), which gives a result of 883. Converting this to a temperature is an exercise left to the reader.
+
+Take the following example of reading the internal temperature sensor ADC channel from an STM32F411:
+
+    Welcome to zeptoforth
+    Built for stm32f411, version 0.42.1, on Sun Jun 19 02:02:43 PM CDT 2022
+    zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
+     ok
+    adc import  ok
+    480 temp-adc-chan default-adc adc-sampling-time!  ok
+    temp-adc-chan default-adc adc@ . 958  ok
+
+Here we first set the sampling time for the ADC channel `temp-adc-chan` on `default-adc` (which is 1 on the STM32F411) to 480 * 1/ADCCLK, which is the maximum sampling time on the STM32F411 (as is also the case on the STM32F407 and STM32F746), because unless a high sampling time is used, the initial internal temperature sensor value will be erroneous on STM32 platforms. (On the STM32L476 the maximum value is 640 * 1/ADCCLK + 0.5.) Note that when a sampling time is specified, it is rounded up to the next larger valid sampling time. Then we read `temp-adc-chan` on `default-adc` to give a result of 958. Likewise, converting this to a temperature is an exercise left to the reader.
