@@ -109,9 +109,10 @@ Take the following example of reading the internal temperature sensor ADC channe
     zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
      ok
     adc import  ok
-    temp-adc-chan default-adc adc@ . 883  ok
+    : test ( -- ) 10 0 do temp-adc-chan default-adc adc@ . 1000 ms loop ;  ok
+    test 889 885 885 885 886 885 886 885 885 885  ok
 
-Here we read the ADC channel `temp-adc-chan` on `default-adc` (which is 0 on the RP2040), which gives a result of 883. Converting this to a temperature is an exercise left to the reader.
+Here we read the ADC channel `temp-adc-chan` on `default-adc` (which is 0 on the RP2040) ten times and display the results. Converting these to temperatures is an exercise left to the reader.
 
 Take the following example of reading the internal temperature sensor ADC channel from an STM32F411:
 
@@ -121,6 +122,7 @@ Take the following example of reading the internal temperature sensor ADC channe
      ok
     adc import  ok
     480 temp-adc-chan default-adc adc-sampling-time!  ok
-    temp-adc-chan default-adc adc@ . 958  ok
+    : test ( -- ) 10 0 do temp-adc-chan default-adc adc@ . 1000 ms loop ;  ok
+    test 964 962 961 961 961 962 962 961 961 960  ok
 
-Here we first set the sampling time for the ADC channel `temp-adc-chan` on `default-adc` (which is 1 on the STM32F411) to 480 * 1/ADCCLK, which is the maximum sampling time on the STM32F411 (as is also the case on the STM32F407 and STM32F746), because unless a high sampling time is used, the initial internal temperature sensor value will be erroneous on STM32 platforms. (On the STM32L476 the maximum value is 640 * 1/ADCCLK + 0.5.) Note that when a sampling time is specified, it is rounded up to the next larger valid sampling time. Then we read `temp-adc-chan` on `default-adc` to give a result of 958. Likewise, converting this to a temperature is an exercise left to the reader.
+Here we first set the sampling time for the ADC channel `temp-adc-chan` on `default-adc` (which is 1 on the STM32F411) to 480 * 1/ADCCLK, which is the maximum sampling time on the STM32F411 (as is also the case on the STM32F407 and STM32F746), because unless a high sampling time is used, the initial internal temperature sensor value will be erroneous on STM32 platforms. (On the STM32L476 the maximum value is 640 * 1/ADCCLK + 0.5.) Note that when a sampling time is specified, it is rounded up to the next larger valid sampling time. Then we read `temp-adc-chan` on `default-adc` ten times and display the results. Likewise, converting these to temperatures is an exercise left to the reader.
