@@ -7,14 +7,14 @@ Note that the UART's on a given platform need not be numbered in any particular 
 For an example of using a UART on the Raspberry Pi Pico, consider the following. Here two terminal emulators set to 115200 baud are connected to two different USB-serial dongles, one of which is connected to pins GPIO0 (UART0 TX) and GPIO1 (UART0 RX), and one of which is connected to GPIO4 (UART1 TX) and GPIO5 (UART1 RX):
 
     Welcome to zeptoforth
-    Built for rp2040, version 0.42.1, on Sun Jun 19 02:02:44 PM CDT 2022
+    Built for rp2040, version 0.43.0, on Sun Jun 26 01:10:20 PM CDT 2022
     zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
      ok
     uart import  ok
     pin import  ok
     1 4 uart-pin  ok
     1 5 uart-pin  ok
-    : test-type ( c-addr u -- ) swap tuck + swap ?do i c@ 1 emit-uart loop ;  ok
+    : test-type ( c-addr u -- ) swap tuck + swap ?do i c@ 1 >uart loop ;  ok
     s" FOOBAR" test-type  ok
 
 Here we configure GPIO4 and GPIO5 to be pins for UART1 with `1 4 uart-pin` and `1 5 uart-pin` respectively. Then we write six bytes `FOOBAR`, to UART1, which then appear on the terminal emulator.
@@ -22,7 +22,7 @@ Here we configure GPIO4 and GPIO5 to be pins for UART1 with `1 4 uart-pin` and `
 For a similar example, but involving changing the baud, use the same setup, except with the terminal emulator set to 9600 baud.
 
     Welcome to zeptoforth
-    Built for rp2040, version 0.42.1, on Sun Jun 19 02:02:44 PM CDT 2022
+    Built for rp2040, version 0.43.0, on Sun Jun 26 01:10:20 PM CDT 2022
     zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
      ok
     uart import  ok                                                         
@@ -30,7 +30,7 @@ For a similar example, but involving changing the baud, use the same setup, exce
     9600 1 uart-baud!  ok
     1 4 uart-pin  ok                                                        
     1 5 uart-pin  ok                                                        
-    : test-type ( c-addr u -- ) swap tuck + swap ?do i c@ 1 emit-uart loop ;  ok
+    : test-type ( c-addr u -- ) swap tuck + swap ?do i c@ 1 >uart loop ;  ok
     s" QUUX" test-type  ok
 
 First we set UART1 to 9600 baud with `9600 1 uart-baud!`. Then we configure GPIO4 and GPIO5 to be pins for UART1. Then then write four bytes, `QUUX`, to USART1, which then appear on the terminal emulator.
@@ -38,14 +38,14 @@ First we set UART1 to 9600 baud with `9600 1 uart-baud!`. Then we configure GPIO
 For an example of reading successive characters off a serial connection, consider the following:
 
     Welcome to zeptoforth
-    Built for rp2040, version 0.42.1, on Sun Jun 19 02:02:44 PM CDT 2022
+    Built for rp2040, version 0.43.0, on Sun Jun 26 01:10:20 PM CDT 2022
     zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
      ok
     uart import  ok
     pin import  ok
     1 4 uart-pin  ok
     1 5 uart-pin  ok
-    : test-read ( -- ) begin 1 key-uart? if 1 key-uart emit then key? until key drop ;  ok
+    : test-read ( -- ) begin 1 uart>? if 1 uart> emit then key? until key drop ;  ok
     test-read FOOBAR ok
 
 After configuring GPIO4 and GPIO5 we in a loop check whether bytes are available to be read on UART1; when they are, we read them and emit them to the console (swdcom in this case). Once a key is pressed on the console, we exit out of the loop and then dispose of the key that was read off the console. In this case we entered `FOOBAR` at the terminal emulator (note this will not echo anything on the terminal emulator) and this was printed on the console.
