@@ -53,14 +53,14 @@ After configuring GPIO4 and GPIO5 we in a loop check whether bytes are available
 For an example of using a UART on an STM32 platform, take the following example on the STM32F411. Here a terminal emulator set to 115200 baud is connected to a USB-serial dongle which in turn is connected to pins PB6 (TX1) and PB7 (RX1) on an STM32F411 "Black Pill" board, and ST-Link is attached to the SWD pins of the board to enable the use of swdcom:
 
     Welcome to zeptoforth
-    Built for stm32f411, version 0.42.1, on Sun Jun 19 02:02:43 PM CDT 2022
+    Built for stm32f411, version 0.43.0, on Sun Jun 26 01:10:19 PM CDT 2022
     zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
      ok
     uart import  ok
     pin import  ok
     1 6 xb uart-pin  ok
     1 7 xb uart-pin  ok
-    : test-type ( c-addr u -- ) swap tuck + swap ?do i c@ 1 emit-uart loop ;  ok
+    : test-type ( c-addr u -- ) swap tuck + swap ?do i c@ 1 >uart loop ;  ok
     s" FOOBAR" test-type  ok
 
 Here we configure PB6 and PB7 to be pins for USART1, using STM terminology, with `1 6 xb uart-pin` and `1 7 xb uart-pin` respectively. Then then write six bytes, `FOOBAR`, to USART1, which then appear on the terminal emulator.
@@ -68,7 +68,7 @@ Here we configure PB6 and PB7 to be pins for USART1, using STM terminology, with
 For a similar example, but involving changing the baud, use the same setup, except with the terminal emulator set to 9600 baud.
 
     Welcome to zeptoforth
-    Built for stm32f411, version 0.42.1, on Sun Jun 19 02:02:43 PM CDT 2022
+    Built for stm32f411, version 0.43.0, on Sun Jun 26 01:10:19 PM CDT 2022
     zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
      ok
     uart import  ok
@@ -76,7 +76,7 @@ For a similar example, but involving changing the baud, use the same setup, exce
     9600 1 uart-baud!  ok
     1 6 xb uart-pin  ok
     1 7 xb uart-pin  ok
-    : test-type ( c-addr u -- ) swap tuck + swap ?do i c@ 1 emit-uart loop ;  ok
+    : test-type ( c-addr u -- ) swap tuck + swap ?do i c@ 1 >uart loop ;  ok
     s" QUUX" test-type  ok
 
 First we set USART1 to 9600 baud with `9600 1 uart-baud!`. Then we configure PB6 and PB7 to be pins for USART1. Then then write four bytes, `QUUX`, to USART1, which then appear on the terminal emulator.
@@ -84,14 +84,14 @@ First we set USART1 to 9600 baud with `9600 1 uart-baud!`. Then we configure PB6
 For an example of reading successive characters off a serial connection, consider the following:
 
     Welcome to zeptoforth
-    Built for stm32f411, version 0.42.1, on Sun Jun 19 02:02:43 PM CDT 2022
+    Built for stm32f411, version 0.43.0, on Sun Jun 26 01:10:19 PM CDT 2022
     zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
      ok
     uart import  ok
     pin import  ok
     1 6 xb uart-pin  ok
     1 7 xb uart-pin  ok
-    : test-read ( -- ) begin 1 key-uart? if 1 key-uart emit then key? until key drop ;  ok
+    : test-read ( -- ) begin 1 uart>? if 1 uart> emit then key? until key drop ;  ok
     test-read FOOBAR ok
 
 After configuring PB6 and PB7 we in a loop check whether bytes are available to be read on USART1; when they are, we read them and emit them to the console (swdcom in this case). Once a key is pressed on the console, we exit out of the loop and then dispose of the key that was read off the console. In this case we entered `FOOBAR` at the terminal emulator (note this will not echo anything on the terminal emulator) and this was printed on the console.
