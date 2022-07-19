@@ -266,18 +266,20 @@ When writing non-trivial code, or code which one otherwise wants to control the 
     foobar import  ok
     foo FOO ok
 
-Here a module `foobar` is created, containing the words `foo`, `bar`, and `baz`; before the words may be used, the containing module must be imported with `import`, or the containing module path must be explicitly referenced with `^` *module* ... `::` *word* as shown below:
+Here a module `foobar` is created, containing the words `foo`, `bar`, and `baz`; before the words may be used, the containing module must be imported with `import`, or the containing module path must be explicitly referenced with *module* `::` *word* as shown below:
 
     begin-module quux  ok
       begin-module quux-internal  ok
         42 constant the-answer  ok
       end-module> import  ok
-      export the-answer  ok
+      ' the-answer export the-answer  ok
     end-module  ok
     the-answer . unable to parse: the-answer
-    ^ quux :: the-answer . 42  ok
+    quux :: the-answer . 42  ok
 
-Also, here modules are nested, with `quux-internal` being created inside `quux`, `end-module>` is used to end a module's definition while returning the module's ID, which is then passed to `import` to import that module in the containing module, `export` is used to export a word that can be referred to from within a module which has not been defined in that module from that module so that it can be used when the module is imported or referenced later.
+Note that `::` is an immediate word which takes a module off the stack so when used within a word definition a *module* must be enclosed in `[` and `]` in most use cases.
+
+Also, here modules are nested, with `quux-internal` being created inside `quux`, `end-module>` is used to end a module's definition while returning the module's ID, which is then passed to `import` to import that module in the containing module, `export` is used to export an execution token from within a module so that it can be used when the module is imported or referenced later.
 
 Note that a common idiom used in zeptoforth when compiling to the `forth` module (i.e. the default module) is to do the following:
 
