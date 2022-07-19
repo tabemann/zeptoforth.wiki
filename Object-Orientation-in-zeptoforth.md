@@ -30,7 +30,7 @@ Note that there are no abstract methods in zeptoforth - all methods in all class
       :noname ['] x-method-is-abstract ?raise ; define my-abstract-method
     end-implement
 
-Classes have constructors and destructors, denoted by `new` and `destroy` respectively. Each constructor and destructor should call its superclass's constructor or destructor, respectively, using late binding, as will be explained below. A superclass's constructor should be called before the remainder of the subclass's constructor executes. A superclass's destructor should be called after the body of the subclass's destructor executes with the key exception of that a portion of a destructor that physically frees the memory in which the object exists must execute last, after all other destructor functionality. Here is an example of this:
+Classes have constructors and destructors, denoted by `new` and `destroy` respectively. Each constructor and destructor should call its superclass's constructor or destructor, respectively, using early binding, as will be explained below. A superclass's constructor should be called before the remainder of the subclass's constructor executes. A superclass's destructor should be called after the body of the subclass's destructor executes with the key exception of that a portion of a destructor that physically frees the memory in which the object exists must execute last, after all other destructor functionality. Here is an example of this:
 
     oo import
     object begin-class my-superclass
@@ -59,6 +59,33 @@ Classes have constructors and destructors, denoted by `new` and `destroy` respec
     end-implement
 
 When initializing a block of memory to be a new object of a given class one should call `init-object` with the object's class and the location in memory of the object. This will initialize the block in memory to be an instance of the class and then call its `new` method. Note that any arguments placed before the class may be made use of by the object's `new` method.
+
+All classes inherit from a single superclass, including `object`, which inherits from itself. All methods declared in a superclass can be overridden by a subclass, and will be inherited by a subclass if they are not. This can be seen from the following:
+
+    oo import
+    object begin-class my-superclass
+      method foo
+      method bar
+    end-class
+    my-superclass begin-implement
+      :noname drop ." FOO " ; define foo
+      :noname drop ." BAR " ; define bar
+    end-implement
+    my-superclass begin-class my-subclass end-class
+    my-subclass begin-implement
+      :noname drop ." QUUX " ; define foo
+    end-class
+
+When these classes the following can be seen:
+
+    my-superclass class-size buffer: super-object  ok
+    my-superclass super-object init-object  ok
+    my-subclass class-size buffer: sub-object  ok
+    my-subclass sub-object init-object  ok
+    super-object foo FOO  ok
+    super-object bar BAR  ok
+    sub-object foo QUUX  ok
+    sub-object bar BAR  ok
 
 Early binding is carried out by using the immediate word `->` which takes a class off the stack and then either compiles the execution token for that word or executes it directly depending on whether the state is compilation or interpretation, respectively. In compilation state it is highly recommended that one enclose the intended class in brackets. Examples of this can be seen in the examples above. Note that early binding ignores the binding of a given method in the object passed in, and a common use case of it is to call a superclass's method.
 
