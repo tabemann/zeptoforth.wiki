@@ -61,3 +61,25 @@ Classes have constructors and destructors, denoted by `new` and `destroy` respec
 When initializing a block of memory to be a new object of a given class one should call `init-object` with the object's class and the location in memory of the object. This will initialize the block in memory to be an instance of the class and then call its `new` method. Note that any arguments placed before the class may be made use of by the object's `new` method.
 
 Early binding is carried out by using the immediate word `->` which takes a class off the stack and then either compiles the execution token for that word or executes it directly depending on whether the state is compilation or interpretation, respectively. In compilation state it is highly recommended that one enclose the intended class in brackets. Examples of this can be seen in the examples above. Note that early binding ignores the binding of a given method in the object passed in, and a common use case of it is to call a superclass's method.
+
+If one wishes to have private methods or members of a class, the zeptoforth module system is one's answer. Take the following example:
+
+    begin-module counter
+      oo import
+      object begin-class counter-class
+        private-module
+          cell member my-counter
+          method clear
+        end-module> import
+        method increment
+        method counter>
+      end-class
+      counter-class begin-implement
+        :noname dup [ object ] -> new clear ; define new
+        :noname 0 swap my-counter ! ; define clear
+        :noname 1 swap my-counter +! ; define increment
+        :noname dup my-counter @ swap clear ; define counter>
+      end-implement
+    end-module
+
+Here we define a class `counter-class` which has a private method `clear` and a private member `my-counter` and two public methods `increment` and `counter>`. While subclasses may override `clear` and it may be called through early binding, the private member `my-counter` is entirely hidden, even from subclasses.
