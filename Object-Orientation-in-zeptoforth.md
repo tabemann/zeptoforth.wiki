@@ -1,0 +1,61 @@
+zeptoforth as of version 0.44.0 comes with an object system included, in the `oo` module. Its object system uses single-inheritance, by default uses late binding, and does not provide a namespace mechanism except when early binding is in use. One must use modules if one wishes to limit one's namespace while using zeptoforth's object system.
+
+zeptoforth's object system is agnostic to how objects are stored in memory; all it cares about is that an object is stored in memory of size equal to `class-size` applied to the object's class. Objects may be stored in a dictionary, a heap, an array, a structure, or another object. The only real restriction upon objects is that they must be cell-aligned, or otherwise attempting to use them will crash on Cortex-M0+ MCU's such as the RP2040.
+
+Declaring the methods and members which belong to a class and its subclasses is distinct from defining methods' implementations in a class and any subclasses which do not override it. This can be seen here:
+
+    oo import
+    object begin-class my-class
+      cell member my-member
+      method my-method
+    end-class
+    my-class begin-implement
+      :noname
+        dup [ object ] -> new
+        0 swap my-member !
+      ; define new
+      :noname my-member @ 1+ ; define my-method
+    end-implement
+
+Note that every class must have both a `begin-class`...`end-class` block and a following `begin-implement`...`end-implement` block even if it declares no methods or members or defines no methods.
+
+Note that there are no abstract methods in zeptoforth - all methods in all classes in which they are defined or inherited must be defined; if one wants the closest thing to an abstract method the best option is to make a method's definition raise an exception, as seen here:
+
+    oo import
+    : x-method-is-abstract ( -- ) ." method is abstract" cr ;
+    object begin-class my-abstract-class
+      method my-abstract-method
+    end-class
+    my-abstract-class begin-implement
+      :noname ['] x-method-is-abstract ?raise ; define my-abstract-method
+    end-implement
+
+Classes have constructors and destructors, denoted by `new` and `destroy` respectively. Each constructor and destructor should call its superclass's constructor or destructor, respectively, using late binding, as will be explained below. A superclass's constructor should be called before the remainder of the subclass's constructor executes. A superclass's destructor should be called after the body of the subclass's destructor executes with the key exception of that a portion of a destructor that physically frees the memory in which the object exists must execute last, after all other destructor functionality. Here is an example of this:
+
+    oo import
+    object begin-class my-superclass
+    end-class
+    my-superclass begin-implement
+      :noname
+        [ object ] -> new
+        cr ." Constructing my-superclass"
+      ; define new
+      :noname
+        cr ." Destroying my-superclass"
+        [ object ] -> destroy
+      ; define destroy
+    end-implement
+    my-superclass begin-class my-subclass
+    end-class
+    my-subclass begin-implement
+      :noname
+        [ object ] -> new
+        cr ." Constructing my-subclass"
+      ; define new
+      :noname
+        cr ." Destroying my-subclass"
+        [ object ] -> destroy
+      ; define destroy
+    end-implement
+
+When initializing a block of memory to be a new object of a given class one should call `init-object` with the object's class and the location in memory of the object. This will initialize the block in memory to be an instance of the class and then call its `new` method. Note that any arguments placed before the class may be made use of by the object's `new` method.
