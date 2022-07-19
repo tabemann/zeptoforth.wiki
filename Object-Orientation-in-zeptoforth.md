@@ -59,3 +59,5 @@ Classes have constructors and destructors, denoted by `new` and `destroy` respec
     end-implement
 
 When initializing a block of memory to be a new object of a given class one should call `init-object` with the object's class and the location in memory of the object. This will initialize the block in memory to be an instance of the class and then call its `new` method. Note that any arguments placed before the class may be made use of by the object's `new` method.
+
+Early binding is carried out by using the immediate word `->` which takes a class off the stack and then either compiles the execution token for that word or executes it directly depending on whether the state is compilation or interpretation, respectively. In compilation state it is highly recommended that one enclose the intended class in brackets. Examples of this can be seen in the examples above. Note that early binding ignores the binding of a given method in the object passed in, and a common use case of it is to call a superclass's method.
