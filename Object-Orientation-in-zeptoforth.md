@@ -2,7 +2,7 @@ zeptoforth as of version 0.44.0 comes with an object system included, in the `oo
 
 zeptoforth's object system is agnostic to how objects are stored in memory; all it cares about is that an object is stored in memory of size equal to `class-size` applied to the object's class. Objects may be stored in a dictionary, a heap, an array, a structure, or another object. The only real restriction upon objects is that they must be cell-aligned, or otherwise attempting to use them will crash on Cortex-M0+ MCU's such as the RP2040.
 
-Declaring the methods and members which belong to a class and its subclasses is distinct from defining methods' implementations in a class and any subclasses which do not override it. This can be seen here:
+Declaring the methods and members which belong to a class and its subclasses are distinct from defining methods' implementations in a class and any subclasses which do not override it. This can be seen here:
 
     oo import
     object begin-class my-class
@@ -17,7 +17,7 @@ Declaring the methods and members which belong to a class and its subclasses is 
       :noname my-member @ 1+ ; define my-method
     end-implement
 
-Note that every class must have both a `begin-class`...`end-class` block and a following `begin-implement`...`end-implement` block even if it declares no methods or members or defines no methods.
+Note that every class must have both a `begin-class`...`end-class` block and a following `begin-implement`...`end-implement` block even if it declares no methods or members or defines no methods. Methods are declared in a `begin-class`...`end-class` block with `method` and members are declared with `member` as can be seen above. Execution tokens can be bound as method definitions with `define` in a `begin-implement`...`end-implement` block.
 
 Note that there are no abstract methods in zeptoforth - all methods in all classes in which they are defined or inherited must be defined; if one wants the closest thing to an abstract method the best option is to make a method's definition raise an exception, as seen here:
 
