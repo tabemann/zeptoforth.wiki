@@ -13,7 +13,6 @@ Individual words within a given module may be compiled or executed, depending on
 For an example of modules in action, take the following:
 
     begin-module test
-      task import
       uart import
       private-module
         : config-pins ( -- ) 1 4 uart-pin 1 5 uart-pin ;
@@ -27,8 +26,8 @@ For an example of modules in action, take the following:
       : init-test ( -- )
         config-uart
         config-pins
-        0 ['] send-bytes 320 128 512 spawn run
+        0 ['] send-bytes 320 128 512 [ task ] :: spawn [ task ] :: run
       ;
     end-module
 
-Here we begin the definition of the `test` module, with the word `test` being defined within the default `forth` module. Then we import the `task` and `uart` modules into the current namespace. Afterwards we create an anonymous module, define `config-pins`, `config-uart`, and `send-bytes` within it, and then end its definition, importing it into the containing namespace. Once we have defined `init-test`, which refers to words in the anonymous module, we end the definition of the `test` module.
+Here we begin the definition of the `test` module, with the word `test` being defined within the default `forth` module. Then we import the `uart` module into the current namespace. Afterwards we create an anonymous module, define `config-pins`, `config-uart`, and `send-bytes` within it, and then end its definition, importing it into the containing namespace. Once we have defined `init-test`, which refers to words in the anonymous module and which refers to `spawn` and `run` within the `task` module, we end the definition of the `test` module.
