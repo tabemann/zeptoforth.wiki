@@ -54,7 +54,7 @@ Iterating over arrays of small elements is provided by `citer`, `hiter`, `iter`,
     : test ( -- ) array 10 ['] . iter ;  ok
     test 0 1 2 3 4 5 6 7 8 9  ok
 
-Iterating over sequences of small elements provided by a getter is provided by `iter-get` and `2iter-get`, which iterate over words and double words respectively and have the signature ( ? get-xt count iter-xt -- ?), where *get-xt* is an execution token with the signature ( ? i -- ? x ) or ( ? i -- ? d ) respectively, *count* is an element count, and *iter-xt* is an execution token with the signature with the signature ( ? x -- ) and ( ? d -- ) respectively. Values from 0 to *count* - 1 are passed to *get-xt* in that order and the returned value is the passed to *iter-xt*. Take the following example:
+Iterating over sequences of small elements provided by a getter is provided by `iter-get` and `2iter-get`, which iterate over words and double words respectively and have the signature ( ? get-xt count iter-xt -- ?), where *get-xt* is an execution token with the signatures ( ? i -- ? x ) and ( ? i -- ? d ) respectively, *count* is an element count, and *iter-xt* is an execution token with the signatures ( ? x -- ) and ( ? d -- ) respectively. Values from 0 to *count* - 1 are passed to *get-xt* in that order and the returned value is the passed to *iter-xt*. Take the following example:
 
     : test ( -- ) [: 2 * ;] 10 ['] . iter-get ;  ok
     test 0 2 4 6 8 10 12 14 16 18  ok
