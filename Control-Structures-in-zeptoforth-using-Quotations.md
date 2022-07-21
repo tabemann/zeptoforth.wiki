@@ -1,5 +1,7 @@
 In addition to standard Forth control structures, zeptoforth has control structures based on execution tokens, normally created with quotations. Quotations are blocks of code within other word definitions or quotations which are bracketed with `[:` and `;]` which compile a literal containing their execution token within their containing word definition or quotation.
 
+Note that in the words mentioned below, passed-in execution tokens when executed have full access to the data stack, which they may manipulate without restriction, with all control state being stored on the return stack.
+
 The simplest quotation control structure is `qif` ( flag if-xt -- ). It takes an execution token and a flag off the stack and executes *if-xt* if and only if *flag* is non-zero. Take the following example:
 
     : test ( n -- ) 0> [: ." greater than zero " ;] qif ;  ok
