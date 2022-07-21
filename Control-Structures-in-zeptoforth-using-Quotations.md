@@ -27,6 +27,14 @@ A sightly more elaborate loop quotation control structure is provided by `qwhile
     10 test 9 8 7 6 5 4 3 2 1 0  ok
     0 test  ok
 
+An infinite loop quotation control strucure is provided by `qagain` ( ? loop-xt -- ? ). It takes an execution token, *loop-xt* ( ? -- ? ), off the stack and executes it in an infinite loop. The only way to exit the loop is to raise an exception within it. Take the following example:
+
+    : test ( n -- )
+      [: 1- dup . dup 0= [: [: ." exited" cr ;] ?raise ;] qif ;]
+      qagain
+    ;
+    10 test 9 8 7 6 5 4 3 2 1 0 exited
+
 Functionality equivalent to the standard ?do-loops is provided by `qcount` ( ? limit start iter-xt -- ? ). It takes an execution token, a starting value, and a limit off the stack and executes *iter-xt* which has the signature ( ? i -- ? ) with successive values starting at *start* until it reaches *limit*, non-inclusive; note that if *start* equals *limit* then *iter-xt* is not executed. Take the following example:
 
     : test ( n -- ) 0 ['] . qcount ;
