@@ -193,7 +193,6 @@ Here we do all the setup necessary to use the SDHC/SDXC card interface, with the
 Here we instantiate the `<mbr>` class for our `my-sd` object as well as an instance of the `<partition>` class. Then we read the first partition table entry in the master boot record into our `<partition>` instance. Finally, we instantiate the `<fat32-fs>` class for our `my-partition` object so we have a usable filesystem for the first partition table entry.
 
     : ls-root ( -- )  ok
-      <fat32-entry> my-entry init-object  ok
       my-dir my-fs root-dir@  ok
       begin  ok
         my-entry my-dir read-dir if  ok
