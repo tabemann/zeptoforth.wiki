@@ -2,6 +2,8 @@
 
 zeptoforth has support for SDHC/SDXC cards for data storage, traditional PC-style master boot record partition tables on SDHC/SDXC cards (only four partitions currently supported), and FAT32 filesystems in such partitions. FAT32 filesystems provide extra convenience to the user, but raw access to SDHC/SDXC cards is also possible.
 
+In the below tests we will be using a 3.3v SD card interface board (Raspberry Pi Picos have 3.3v logic, and we will be using SDHC/SDXC cards in "high voltage", i.e. 3.3.v, mode, but some interface boards meant for Arduino have unnecessary logic to handle the fact that Arduino uses 5v logic which we will not want to deal with) with an SDHC/SDXC card inserted, which is formatted to FAT32, tied to a Raspberry Pi Pico, which we will be exercising using the SD card SPI protocol. Pin 4 (GPIO pin 2) pin on the Pico will be the SCK pin. Pin 5 (GPIO pin 3) on the Pico will be the MOSI pin. Pin 6 (GPIO pin 4) on the Pico will be the MISO pin. Pin 7 (GPIO pin 5) on the Pico will be the Chip Select (CSn) pin. Tie these pins to the appropriate pins on our SD card interface board.
+
 # SDHC/SDXC Card Usage
 
 The abstract API for block devices is provided by the `block-dev` module, which defines a `<block-dev>` class. The `<sd>` class in the `sd` module is a subclass of the `<block-dev>` class which implements SDHC/SDXC cards as block devices.
@@ -269,6 +271,31 @@ Here we define a word using `with-root-path` and `create-file` to create a file 
 
 Here we define a word that uses `with-root-path` and `open-file` to open a file at a given path, and then we read data from the file with `read-file` and write it out to the console until `read-file` returns a non-positive value. The file object need not be initialized; it will be automatically initialized by `open-file`, and will be overwritten if already initialized. Note that there is no need to - and no functionality to - close a file; the only consideration is that a file object must not be used after that file has been removed. Then we use our newly-created word to show that the file has the contents we wrote to it earlier.
 
+    : my-file-size ( path-addr path-u -- size-bytes )  ok
+      [: my-file swap open-file my-file file-size@ ;] my-fs with-root-path  ok
+    ;  ok
+      ok
+    s" FOOBAR/FOO.TXT" my-file-size . 20  ok
+
+Here we use `file-size@` to get the size of a file in bytes after parsing its path with `with-root-patph` and opening it with `open-file`
+
+    : my-truncate-file-from-end ( offset path-addr path-u -- )  ok
+      [:  ok
+        my-file swap open-file  ok
+        seek-end my-file seek-file  ok
+        my-file tell-file .  ok
+        my-file truncate-file  ok
+      ;] my-fs with-root-path  ok
+    ;  ok
+      ok
+    -6 s" FOOBAR/FOO.TXT" my-truncate-file-from-end 14  ok
+    s" FOOBAR/FOO.TXT" cat 
+    This is only a ok
+
+Here we use `seek-file` to seek to a given offset in a file after parsing its path with `with-root-path` and opening it with `open-file`. `seek-file` sets the current location in a file, and has the stack signature ( offset whence file -- ), where *file* is the file object in question, *whence* is one of `seek-set`, `seek-cur`, or `seek-end`, where `seek-set` is to set the current location relative to the start of the file, `seek-cur` is to set the current location relative to the current location in the file, and `seek-end` is to set the current location relative to the end of the file, and *offset* is a signed offset from *whence* in bytes; note that the resulting current location is clamped to the start of the file and the end of the file.
+
+Afterwards, we use `tell-file` to get the current offset from the start of a given file object in bytes. We then use `truncate-file` to truncate the file to the current location in the file. Finally, we output the contents of the file to show that we indeed have truncated it by six bytes.
+
     : my-rename ( new-name-addr new-name-u path-addr path-u -- )  ok
       ['] rename my-fs with-root-path  ok
     ;  ok
@@ -314,5 +341,3 @@ Here we define a word using `with-root-path` and `remove-file` to remove a file 
       ok
 
 Here we define a word using `with-root-path` and `remove-dir` to remove a directory at a given path. Note that directories must be empty aside from the entries `.` and `..` to be removed with `remove-dir`. Then we use it to remove `FOOBAZ` and we use `ls-root` to show that it has been removed.
-
-There are some other words relevant to FAT32, specifically `seek-file` and `tell-file`. `seek-file` sets the current location in a file, and has the stack signature ( offset whence file -- ), where *file* is the file object in question, *whence* is one of `seek-set`, `seek-cur`, or `seek-end`, where `seek-set` is to set the current location relative to the start of the file, `seek-cur` is to set the current location relative to the current location in the file, and `seek-end` is to set the current location relative to the end of the file, and *offset* is a signed offset from *whence* in bytes; note that the resulting current location is clamped to the start of the file and the end of the file. `tell-file` returns the current offset from the start of a given file object in bytes.
