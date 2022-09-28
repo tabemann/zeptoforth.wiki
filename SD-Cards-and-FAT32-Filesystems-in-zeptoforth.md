@@ -270,13 +270,13 @@ Here we define a word using `with-root-path` and `create-file` to create a file 
 
 Here we define a word that uses `with-root-path` and `open-file` to open a file at a given path, and then we read data from the file with `read-file` and write it out to the console until `read-file` returns a non-positive value. The file object need not be initialized; it will be automatically initialized by `open-file`, and will be overwritten if already initialized. Note that there is no need to - and no functionality to - close a file; the only consideration is that a file object must not be used after that file has been removed. Then we use our newly-created word to show that the file has the contents we wrote to it earlier.
 
-    : my-file-size ( path-addr path-u -- size-bytes )  ok
+    : my-file-size@ ( path-addr path-u -- size-bytes )  ok
       [: my-file swap open-file my-file file-size@ ;] my-fs with-root-path  ok
     ;  ok
       ok
-    s" FOOBAR/FOO.TXT" my-file-size . 20  ok
+    s" FOOBAR/FOO.TXT" my-file-size@ . 20  ok
 
-Here we use `file-size@` to get the size of a file in bytes after parsing its path with `with-root-patph` and opening it with `open-file`
+Here we use `file-size@` to get the size of a file in bytes after parsing its path with `with-root-path` and opening it with `open-file`
 
     : my-truncate-file-from-end ( offset path-addr path-u -- )  ok
       [:  ok
