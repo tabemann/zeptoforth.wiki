@@ -24,6 +24,7 @@ zeptoforth includes the following features:
 * Action scheduler support
 * Multicore support (on the Raspberry Pi Pico)
 * Double cell and fixed point numeric support
+* `value`s and lexically-scoped local variables
 * Lambda/quotation expressions
 * A disassembler
 * SysTick support
