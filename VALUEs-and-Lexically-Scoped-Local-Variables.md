@@ -84,7 +84,7 @@ For a simple example of local variables in action in zeptoforth consider the fol
     Built for rp2040, version 0.48.2, on Sat Nov 19 06:46:41 PM CST 2022
     zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
      ok
-    : foo { x -- } x x * 2 x * + 1 + ;  ok
+    : foo { x -- x' } x x * 2 x * + 1 + ;  ok
     0 foo . 1  ok
     1 foo . 4  ok
     2 foo . 9  ok
