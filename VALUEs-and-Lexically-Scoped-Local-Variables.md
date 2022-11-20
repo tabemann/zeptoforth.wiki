@@ -76,7 +76,7 @@ Adding to/subtracting from `value`s and `2value`s with `+to` is shown below:
     foo . 5  ok
     bar f. 4,5  ok
 
-Here we see that `+to` functions like `+to` except that it adds to/subtracts from the `value` or `2value` rather than setting it.
+Here we see that `+to` functions like `to` except that it adds to/subtracts from the `value` or `2value` rather than setting it.
 
 For a simple example of local variables in action in zeptoforth consider the following:
 
