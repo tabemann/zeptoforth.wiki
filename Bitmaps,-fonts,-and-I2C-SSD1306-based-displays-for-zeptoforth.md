@@ -57,7 +57,7 @@ I2C SSD1306-based displays also have a word `display-contrast` in the `<ssd1306>
 
 ## Hello, World!
 
-Here we initialize an I2C SSD1306-based display of size 128x64 pixels tied to GPIO pins 14 and 15 of the RP2040 (pins 19 and 20 on the Raspberry Pi Pico) corresponding to I2C peripheral 1 with a buffer whose size is calculated with `bitmap-buf-size`. Then we draw "Hello, World!" centered in the middle of the display. Afterwards, we exclusive-or the rectangle from (32, 0) to (96, 64) with `$FF` and then update the display.
+Here we initialize an I2C SSD1306-based display of size 128x64 pixels tied to GPIO pins 14 and 15 of the RP2040 (pins 19 and 20 on the Raspberry Pi Pico) corresponding to I2C peripheral 1 with a buffer whose size is calculated with `bitmap-buf-size`. Then we draw "Hello, World!" centered in the middle of the display with `set-string`. Afterwards, we exclusive-or the rectangle from (32, 0) to (96, 64) with `$FF` with `xor-rect-const` and then update the display.
 
     Welcome to zeptoforth
     Built for rp2040, version 0.49.0, on Sun Nov 27 09:34:55 PM CST 2022
@@ -85,7 +85,7 @@ Here we initialize an I2C SSD1306-based display of size 128x64 pixels tied to GP
 
 ## Draw random sprites onto the display
 
-Here we initialize an I2C SSD1306-based display like before. We then initialize a bitmap `my-sprite` with a 4x4 buffer whose size is calculated with `bitmap-buf-size`, drawing a small circle in it with `set-rect-const`. Then we exclusive-or the contents of the display with this bitmap at random coordinates 256 times, each time updating the display and waiting 50 milliseconds before drawing agaiin.
+Here we initialize an I2C SSD1306-based display like before. We then initialize a bitmap `my-sprite` with a 4x4 buffer whose size is calculated with `bitmap-buf-size`, drawing a small circle in it with `set-rect-const`. Then we exclusive-or the contents of the display with this bitmap at random coordinates with `xor-rect` 256 times, each time updating the display and waiting 50 milliseconds before drawing again.
 
     Welcome to zeptoforth
     Built for rp2040, version 0.49.0, on Sun Nov 27 09:34:55 PM CST 2022
