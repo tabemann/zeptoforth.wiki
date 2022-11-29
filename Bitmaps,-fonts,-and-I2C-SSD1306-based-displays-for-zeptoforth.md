@@ -55,6 +55,78 @@ I2C SSD1306-based displays also have a word `display-contrast` in the `<ssd1306>
 
 # Examples
 
+## Hello, World!
+
+Here we initialize an I2C SSD1306-based display of size 128x64 pixels tied to GPIO pins 14 and 15 of the RP2040 (pins 19 and 20 on the Raspberry Pi Pico) corresponding to I2C peripheral 1 with a buffer whose size is calculated with `bitmap-buf-size`. Then we draw "Hello, World!" centered in the middle of the display. Afterwards, we exclusive-or the rectangle from (32, 0) to (96, 64) with `$FF` and then update the display.
+
+    Welcome to zeptoforth
+    Built for rp2040, version 0.49.0, on Sun Nov 27 09:34:55 PM CST 2022
+    zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
+     ok
+    oo import  ok
+    bitmap import  ok
+    ssd1306 import  ok
+    font import  ok
+    simple-font import  ok
+      ok
+    128 constant my-width  ok
+    64 constant my-height  ok
+      ok
+    my-width my-height bitmap-buf-size constant my-buf-size  ok
+    my-buf-size 4 align buffer: my-buf  ok
+    <ssd1306> class-size buffer: my-ssd1306  ok
+    14 15 my-buf my-width my-height SSD1306_I2C_ADDR 1 <ssd1306> my-ssd1306 init-object  ok
+      ok
+    init-simple-font  ok
+      ok
+    s" Hello, World!" my-width 2 / 7 13 * 2 / - my-height 2 / 8 2 / - my-ssd1306 a-simple-font set-string  ok
+    $FF my-width 4 / my-width 2 / 0 my-height my-ssd1306 xor-rect-const  ok
+    my-ssd1306 update-display  ok
+
+## Draw random sprites onto the display
+
+Here we initialize an I2C SSD1306-based display like before. We then initialize a bitmap `my-sprite` with a 4x4 buffer whose size is calculated with `bitmap-buf-size`, drawing a small circle in it with `set-rect-const`. Then we exclusive-or the contents of the display with this bitmap at random coordinates 256 times, each time updating the display and waiting 50 milliseconds before drawing agaiin.
+
+    Welcome to zeptoforth
+    Built for rp2040, version 0.49.0, on Sun Nov 27 09:34:55 PM CST 2022
+    zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
+     ok
+    oo import  ok
+    bitmap import  ok
+    ssd1306 import  ok
+    rng import  ok
+      ok
+    128 constant my-width  ok
+    64 constant my-height  ok
+      ok
+    4 constant my-sprite-width  ok
+    4 constant my-sprite-height  ok
+      ok
+    my-width my-height bitmap-buf-size constant my-buf-size  ok
+    my-buf-size 4 align buffer: my-buf  ok
+    <ssd1306> class-size buffer: my-ssd1306  ok
+    14 15 my-buf my-width my-height SSD1306_I2C_ADDR 1 <ssd1306> my-ssd1306 init-object  ok
+      ok
+    my-sprite-width my-sprite-height bitmap-buf-size constant my-sprite-buf-size  ok
+    my-sprite-buf-size 4 align buffer: my-sprite-buf  ok
+    <bitmap> class-size buffer: my-sprite  ok
+    my-sprite-buf my-sprite-width my-sprite-height <bitmap> my-sprite init-object  ok
+    $FF 1 2 0 1 my-sprite set-rect-const  ok
+    $FF 0 4 1 2 my-sprite set-rect-const  ok
+    $FF 1 2 3 1 my-sprite set-rect-const  ok
+      ok
+    : test  ok
+      256 0 ?do  ok
+        random my-width my-sprite-width - umod { sprite-col }  ok
+        random my-height my-sprite-height - umod { sprite-row }  ok
+        0 sprite-col my-sprite-width 0 sprite-row my-sprite-height my-sprite my-ssd1306 xor-rect  ok
+        my-ssd1306 update-display  ok
+        50 ms  ok
+      loop  ok
+    ;  ok
+      ok
+    test  ok
+
 ## Drawing a character onto a bitmap and reading its pixels
 
 Here we create a bitmap of size 7x8 and set it with a single character at (0, 0) with `set-string`. Then we use `pixel@` to read each pixel that had been written to the bitmap and print it out to the console, showing the character which had been written to the bitmap.
