@@ -37,7 +37,7 @@ Note that in the above operations 'modifying' may be any of:
 * Bit-clearing; here \* as mentioned above is `bic`.
 * Exclusive-oring; here \* as mentioned above is `xor`.
 
-In the case of \*`-pixel-const` and \*`-rect-const`. Mentioned above, the constant value used is a byte, where the byte used is treated as being eight discrete pixel values for rows from the top of the bitmap modulo eight. For zero constants for all pixels to which they are applied, use `$00`; for one constants for all pixels to which they are applied, use `$FF`.
+In the case of \*`-pixel-const` and \*`-rect-const`, mentioned above, the constant value used is a byte, where the byte used is treated as being eight discrete pixel values for rows from the top of the bitmap modulo eight. For zero constants for all pixels to which they are applied, use `$00`; for one constants for all pixels to which they are applied, use `$FF`.
 
 Displays have an `update-display` word with the signature ( *display* -- ), in the case of the I2C SSD1306-based display in the `<ssd1306>` class, that transmits all the pixels within the display's dirty rectangle in the display's buffer to the display and then clears the display's dirty rectangle. This word must be called to display changes made to a display. Note that it is useful to carry out multiple drawing operations grouped together before calling `update-display` not just for performance's sake but also so that the results of the drawing operations are displayed together at once.
 
