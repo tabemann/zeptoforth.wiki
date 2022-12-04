@@ -8,7 +8,7 @@ Modules are imported into the current namespace with `import` to enable the use 
 
 Namespaces inherit the definitions within their containing namespaces but do not modify them. Importing and unimporting modules within a module definition does not affect the namespace of any containing module definitions.
 
-Individual words within a given module may be compiled or executed, depending on the current state and whether the word in question is immediate or not, with `::`, which is an immediate word which takes a module off the stack and references a word named after it. The normal use case when using `::` during compilation is to bracket the module containing a referenced word before `::` with `[` and `]`.
+Names within modules may be looked up using the token separator `::`, which takes a token containing the name of a constant referring to a module before it and a name to look up within that module after it. This may be applied recursively, so one can refer to, say, `foo::bar::baz`, which refers to a name `baz` within module `bar` within module `foo`. Note that such names may be used with constructs such as `'`, `[']`, and `postpone`.
 
 For an example of modules in action, take the following:
 
