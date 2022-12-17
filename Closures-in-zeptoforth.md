@@ -1,6 +1,6 @@
-zeptoforth, as of release 0.52.0, includes support for closures. Due to the nature of the Forth language, these are not like closures in languages such as Haskell or Scheme; there is no automatic name-binding, one has to manually manage the memory taken up by the closure, and if more than a double-cell of data is needed, one needs to manage a data structure to store the data. A typical use case is to store the data associated with a closure in a structure or object, and have a cell associated with the closure point to said structure or object.
+zeptoforth, as of release 0.52.0, includes support for closures. Due to the nature of the Forth language, these are not like closures in languages such as Haskell or Scheme; there is no automatic name-binding, one has to manually manage the memory taken up by the closure. Note that while there is support in zeptoforth release 0.52.1 for closures with arbitrary numbers of arguments, for technical reasons manually constructing a data structure and having a single-cell closure point to it is more memory-efficient.
 
-Closures themselves are data structures whose addresses serve as execution tokens, and which can be arbitrarily overwritten or reused. They can even be overwritten or reused within the code to which they point. They can be located anywhere in RAM, and can be in the dictionary, in a memory pool, in a heap, in an array, in a structure, in an object, or in any other kind of data structure. The only requirement upon them, aside from that they have `closure-size` bytes, for single-cell closures, or `2closure-size` bytes, for double-cell closures, available, is that they be halfword aligned.
+Closures themselves are data structures whose addresses serve as execution tokens, and which can be arbitrarily overwritten or reused. They can even be overwritten or reused within the code to which they point. They can be located anywhere in RAM, and can be in the dictionary, in a memory pool, in a heap, in an array, in a structure, in an object, or in any other kind of data structure. The only requirement upon them, aside from that they have `closure-size` bytes, for single-cell closures, `2closure-size` bytes, for double-cell closures, or `nclosure-size` bytes (with a provided number of cells), for multi-cell closures, available, is that they be halfword aligned, in the case of single-cell and double-cell closures, or that they be cell aligned, in the case of multi-cell closures.
 
 A simple example of the use of a single-cell closure is as follows:
 
@@ -49,6 +49,25 @@ A simple example of the use of double-cell closures is as follows:
     do-type FOO ok
 
 Here we allot space for a double-cell closure at `my-typer`. `set-type` takes a string (as an address and length) and binds `type` with it as the closure `my-typer`. `do-type` executes the execution token at the address of `my-typer`. `set-foo`, `set-bar`, and `set-baz` call `set-type` to (re)bind `type` with different strings (note that in this case the strings cannot be specified in interpretation mode, because those strings are only temporary); after each of these are called, the current binding of `type` in `my-typer` is overwritten and subsequent calls to `do-type` types the appropriate string.
+
+An simple example of the use of multi-cell closures is as follows:
+
+    Welcome to zeptoforth
+    Built for rp2040, version 0.52.1, on Fri Dec 16 08:09:13 PM CST 2022
+    zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
+     ok
+    closure import  ok
+    3 nclosure-size buffer: my-closure  ok
+    : set-closure ( x y z -- ) 3 my-closure [: ." (" rot . swap . (.) ." )" ;] nbind ;  ok
+    : do-closure ( -- ) my-closure execute ;  ok
+    0 1 2 set-closure  ok
+    do-closure (0 1 2) ok
+    3 4 5 set-closure  ok
+    do-closure (3 4 5) ok
+    6 7 8 set-closure  ok
+    do-closure (6 7 8) ok
+
+Here we allot a closure `my-closure` of the size returned by `nclosure-size` with three cells specified. Then we define `set-closure`, which takes three values off the stack and binds them with a quotation which prints out the three bound values which are pushed onto the stack when it is called as `my-closure`. We also define `do-closure`, which simply executes the execution token at `my-closure`. Then we call `set-closure` with three different sets of values and then call `do-closure` to print out the values bound by `set-closure`. 
 
 An example involving storing closures and associated data in a memory pool is as follows:
 
