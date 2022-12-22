@@ -14,13 +14,16 @@ These are followed by the name of the field in question; `+field` also takes the
 
 For an example of structures and fields take the following:
 
-    begin-structure my-size  ok
-      cfield: my-byte  ok
-      hfield: my-halfword  ok
-      field: my-word  ok
-      2field: my-doubleword  ok
-    end-structure  ok
-    my-size buffer: my-structure  ok
+    begin-structure my-size
+      cfield: my-byte
+      hfield: my-halfword
+      field: my-word
+      2field: my-doubleword
+    end-structure
+    my-size buffer: my-structure
+
+Afterwards, execute:
+
     1 my-structure my-byte c!  ok
     2 my-structure my-halfword h!  ok
     3 my-structure my-word !  ok
