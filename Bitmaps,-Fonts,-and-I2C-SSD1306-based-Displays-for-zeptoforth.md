@@ -59,104 +59,97 @@ I2C SSD1306-based displays also have a word `display-contrast` in the `<ssd1306>
 
 Here we initialize an I2C SSD1306-based display of size 128x64 pixels tied to GPIO pins 14 and 15 of the RP2040 (pins 19 and 20 on the Raspberry Pi Pico) corresponding to I2C peripheral 1 with a buffer whose size is calculated with `bitmap-buf-size`. Then we draw "Hello, World!" centered in the middle of the display with `set-string`. Afterwards, we exclusive-or the rectangle from (32, 0) to (96, 64) with `$FF` with `xor-rect-const` and then update the display.
 
-    Welcome to zeptoforth
-    Built for rp2040, version 0.49.0, on Sun Nov 27 09:34:55 PM CST 2022
-    zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
-     ok
-    oo import  ok
-    bitmap import  ok
-    ssd1306 import  ok
-    font import  ok
-    simple-font import  ok
-      ok
-    128 constant my-width  ok
-    64 constant my-height  ok
-      ok
-    my-width my-height bitmap-buf-size constant my-buf-size  ok
-    my-buf-size 4 align buffer: my-buf  ok
-    <ssd1306> class-size buffer: my-ssd1306  ok
-    14 15 my-buf my-width my-height SSD1306_I2C_ADDR 1 <ssd1306> my-ssd1306 init-object  ok
-      ok
-    init-simple-font  ok
-      ok
-    s" Hello, World!" my-width 2 / 7 13 * 2 / - my-height 2 / 8 2 / - my-ssd1306 a-simple-font set-string  ok
-    $FF my-width 4 / my-width 2 / 0 my-height my-ssd1306 xor-rect-const  ok
-    my-ssd1306 update-display  ok
+    oo import
+    bitmap import
+    ssd1306 import
+    font import
+    simple-font import
+    
+    128 constant my-width
+    64 constant my-height
+    
+    my-width my-height bitmap-buf-size constant my-buf-size
+    my-buf-size 4 align buffer: my-buf
+    <ssd1306> class-size buffer: my-ssd1306
+    14 15 my-buf my-width my-height SSD1306_I2C_ADDR 1 <ssd1306> my-ssd1306 init-object
+    
+    init-simple-font
+    
+    s" Hello, World!" my-width 2 / 7 13 * 2 / - my-height 2 / 8 2 / - my-ssd1306 a-simple-font set-string
+    $FF my-width 4 / my-width 2 / 0 my-height my-ssd1306 xor-rect-const
+    my-ssd1306 update-display
 
 ## Draw random sprites onto the display
 
 Here we initialize an I2C SSD1306-based display like before. We then initialize a bitmap `my-sprite` with a 4x4 buffer whose size is calculated with `bitmap-buf-size`, drawing a small circle in it with `set-rect-const`. Then we exclusive-or the contents of the display with this bitmap at random coordinates with `xor-rect` 256 times, each time updating the display and waiting 50 milliseconds before drawing again.
 
-    Welcome to zeptoforth
-    Built for rp2040, version 0.49.0, on Sun Nov 27 09:34:55 PM CST 2022
-    zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
-     ok
-    oo import  ok
-    bitmap import  ok
-    ssd1306 import  ok
-    rng import  ok
-      ok
-    128 constant my-width  ok
-    64 constant my-height  ok
-      ok
-    4 constant my-sprite-width  ok
-    4 constant my-sprite-height  ok
-      ok
-    my-width my-height bitmap-buf-size constant my-buf-size  ok
-    my-buf-size 4 align buffer: my-buf  ok
-    <ssd1306> class-size buffer: my-ssd1306  ok
-    14 15 my-buf my-width my-height SSD1306_I2C_ADDR 1 <ssd1306> my-ssd1306 init-object  ok
-      ok
-    my-sprite-width my-sprite-height bitmap-buf-size constant my-sprite-buf-size  ok
-    my-sprite-buf-size 4 align buffer: my-sprite-buf  ok
-    <bitmap> class-size buffer: my-sprite  ok
-    my-sprite-buf my-sprite-width my-sprite-height <bitmap> my-sprite init-object  ok
-    $FF 1 2 0 1 my-sprite set-rect-const  ok
-    $FF 0 4 1 2 my-sprite set-rect-const  ok
-    $FF 1 2 3 1 my-sprite set-rect-const  ok
-      ok
-    : test  ok
-      256 0 ?do  ok
-        random my-width my-sprite-width - umod { sprite-col }  ok
-        random my-height my-sprite-height - umod { sprite-row }  ok
-        0 sprite-col my-sprite-width 0 sprite-row my-sprite-height my-sprite my-ssd1306 xor-rect  ok
-        my-ssd1306 update-display  ok
-        50 ms  ok
-      loop  ok
-    ;  ok
-      ok
+    oo import
+    bitmap import
+    ssd1306 import
+    rng import
+    
+    128 constant my-width
+    64 constant my-height
+    
+    4 constant my-sprite-width
+    4 constant my-sprite-height
+    
+    my-width my-height bitmap-buf-size constant my-buf-size
+    my-buf-size 4 align buffer: my-buf
+    <ssd1306> class-size buffer: my-ssd1306
+    14 15 my-buf my-width my-height SSD1306_I2C_ADDR 1 <ssd1306> my-ssd1306 init-object
+    
+    my-sprite-width my-sprite-height bitmap-buf-size constant my-sprite-buf-size
+    my-sprite-buf-size 4 align buffer: my-sprite-buf
+    <bitmap> class-size buffer: my-sprite
+    my-sprite-buf my-sprite-width my-sprite-height <bitmap> my-sprite init-object
+    $FF 1 2 0 1 my-sprite set-rect-const
+    $FF 0 4 1 2 my-sprite set-rect-const
+    $FF 1 2 3 1 my-sprite set-rect-const
+    
+    : test
+      256 0 ?do
+        random my-width my-sprite-width - umod { sprite-col }
+        random my-height my-sprite-height - umod { sprite-row }
+        0 sprite-col my-sprite-width 0 sprite-row my-sprite-height my-sprite my-ssd1306 xor-rect
+        my-ssd1306 update-display
+        50 ms
+      loop
+    ;
+
+Afterwards, execute:
+
     test  ok
 
 ## Drawing a character onto a bitmap and reading its pixels
 
 Here we create a bitmap of size 7x8 and set it with a single character at (0, 0) with `set-string`. Then we use `pixel@` to read each pixel that had been written to the bitmap and print it out to the console, showing the character which had been written to the bitmap.
 
-    Welcome to zeptoforth
-    Built for rp2040, version 0.49.0, on Sun Nov 27 09:34:55 PM CST 2022
-    zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
-     ok
-    oo import  ok
-    bitmap import  ok
-    font import  ok
-    simple-font import  ok
-      ok
-    7 constant width  ok
-    8 constant height  ok
-      ok
-    width height bitmap-buf-size buffer: my-buf  ok
-    <bitmap> class-size buffer: my-bitmap  ok
-    my-buf width height <bitmap> my-bitmap init-object  ok
-      ok
-    : test  ok
-      init-simple-font  ok
-      s" @" 0 0 my-bitmap a-simple-font set-string  ok
-      height 0 ?do  ok
-        cr  ok
-        width 0 ?do  ok
-          i j my-bitmap pixel@ if ." #" else ." ." then  ok
-        loop  ok
-      loop  ok
-    ;  ok
+    oo import
+    bitmap import
+    font import
+    simple-font import
+    
+    7 constant width
+    8 constant height
+    
+    width height bitmap-buf-size buffer: my-buf
+    <bitmap> class-size buffer: my-bitmap
+    my-buf width height <bitmap> my-bitmap init-object
+    
+    : test
+      init-simple-font
+      s" @" 0 0 my-bitmap a-simple-font set-string
+      height 0 ?do
+        cr
+        width 0 ?do
+          i j my-bitmap pixel@ if ." #" else ." ." then
+        loop
+      loop
+    ;
+
+Afterwards, execute:
+
     test 
     .####..
     #....#.
