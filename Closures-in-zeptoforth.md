@@ -4,10 +4,6 @@ Closures themselves are data structures whose addresses serve as execution token
 
 A simple example of the use of a single-cell closure is as follows:
 
-    Welcome to zeptoforth
-    Built for rp2040, version 0.52.0, on Thu Dec 15 07:20:46 PM CST 2022
-    zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
-     ok
     closure import  ok
     closure buffer: my-adder  ok
     : set-add ( n -- ) my-adder ['] + bind ;  ok
@@ -26,10 +22,6 @@ Here we allot space for a single-cell closure at `my-adder`. `set-add` takes a v
 
 A simple example of the use of double-cell closures is as follows:
 
-    Welcome to zeptoforth
-    Built for rp2040, version 0.52.0, on Thu Dec 15 07:20:46 PM CST 2022
-    zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
-     ok
     closure import  ok
     2closure-size buffer: my-typer  ok
     : set-type ( c-addr u -- ) my-typer ['] type 2bind ;  ok
@@ -52,10 +44,6 @@ Here we allot space for a double-cell closure at `my-typer`. `set-type` takes a 
 
 An simple example of the use of multi-cell closures is as follows:
 
-    Welcome to zeptoforth
-    Built for rp2040, version 0.52.1, on Fri Dec 16 08:09:13 PM CST 2022
-    zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
-     ok
     closure import  ok
     3 nclosure-size buffer: my-closure  ok
     : set-closure ( x y z -- ) 3 my-closure [: ." (" rot . swap . (.) ." )" ;] nbind ;  ok
@@ -71,42 +59,41 @@ Here we allot a closure `my-closure` of the size returned by `nclosure-size` wit
 
 An example involving storing closures and associated data in a memory pool is as follows:
 
-    Welcome to zeptoforth
-    Built for rp2040, version 0.52.0, on Thu Dec 15 07:20:46 PM CST 2022
-    zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
-     ok
-    closure import  ok
-    pool import  ok
-    begin-structure coord-closure-size  ok
-      closure-size +field coord-closure  ok
-      field: coord-x  ok
-      field: coord-y  ok
-      field: coord-z  ok
-    end-structure  ok
-    16 constant coord-closure-count  ok
-    pool-size buffer: my-pool  ok
-    coord-closure-size coord-closure-count * buffer: my-pool-data  ok
-    coord-closure-size my-pool init-pool  ok
-    my-pool-data coord-closure-size coord-closure-count * my-pool add-pool  ok
-    : bind-coord { x y z xt -- closure }  ok
-      my-pool allocate-pool { closure }  ok
-      x closure coord-x !  ok
-      y closure coord-y !  ok
-      z closure coord-z !  ok
-      closure dup xt bind  ok
-      closure  ok
-    ;  ok
-    : bind-coord+ ( x y z -- closure )  ok
-      [: { coord } rot coord coord-x @ + rot coord coord-y @ + rot coord coord-z @ + ;] bind-coord  ok
-    ;  ok
-    : bind-coord- ( x y z -- closure )  ok
-      [: { coord } rot coord coord-x @ - rot coord coord-y @ - rot coord coord-z @ - ;] bind-coord  ok
-    ;  ok
-    : coord. ( x y z -- ) ." (" rot . swap . (.) ." )" ;  ok
-    1 2 3 bind-coord+ constant 1_2_3+  ok
-    4 5 6 bind-coord+ constant 4_5_6+  ok
-    1 2 3 bind-coord- constant 1_2_3-  ok
-    4 5 6 bind-coord- constant 4_5_6-  ok
+    closure import
+    pool import
+    begin-structure coord-closure-size
+      closure-size +field coord-closure
+      field: coord-x
+      field: coord-y
+      field: coord-z
+    end-structure
+    16 constant coord-closure-count
+    pool-size buffer: my-pool
+    coord-closure-size coord-closure-count * buffer: my-pool-data
+    coord-closure-size my-pool init-pool
+    my-pool-data coord-closure-size coord-closure-count * my-pool add-pool
+    : bind-coord { x y z xt -- closure }
+      my-pool allocate-pool { closure }
+      x closure coord-x !
+      y closure coord-y !
+      z closure coord-z !
+      closure dup xt bind
+      closure
+    ;
+    : bind-coord+ ( x y z -- closure )
+      [: { coord } rot coord coord-x @ + rot coord coord-y @ + rot coord coord-z @ + ;] bind-coord
+    ;
+    : bind-coord- ( x y z -- closure )
+      [: { coord } rot coord coord-x @ - rot coord coord-y @ - rot coord coord-z @ - ;] bind-coord
+    ;
+    : coord. ( x y z -- ) ." (" rot . swap . (.) ." )" ;
+    1 2 3 bind-coord+ constant 1_2_3+
+    4 5 6 bind-coord+ constant 4_5_6+
+    1 2 3 bind-coord- constant 1_2_3-
+    4 5 6 bind-coord- constant 4_5_6-
+
+Afterwards, execute:
+
     0 0 0 1_2_3+ execute coord. (1 2 3) ok
     0 0 0 4_5_6+ execute coord. (4 5 6) ok
     0 0 0 1_2_3- execute coord. (-1 -2 -3) ok
