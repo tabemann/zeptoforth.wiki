@@ -8,26 +8,29 @@ The dictionary space of a given task in RAM may be used like a stack, with posit
 
 For an example of the use of `with-aligned-allot` take the following:
 
-    : test  ok
-      16 [:  ok
-        h.8 space  ok
-        16 [:  ok
-          h.8 space  ok
-          16 [:  ok
-            h.8 space  ok
-          ;] with-aligned-allot  ok
-        ;] with-aligned-allot  ok
-      ;] with-aligned-allot  ok
-      8 [:  ok           
-        h.8 space  ok
-        8 [:  ok
-          h.8 space  ok
-          8 [:  ok
-            h.8 space  ok
-          ;] with-aligned-allot  ok
-        ;] with-aligned-allot  ok
-      ;] with-aligned-allot  ok
-    ;  ok
+    : test
+      16 [:
+        h.8 space
+        16 [:
+          h.8 space
+          16 [:
+            h.8 space
+          ;] with-aligned-allot
+        ;] with-aligned-allot
+      ;] with-aligned-allot
+      8 [:           
+        h.8 space
+        8 [:
+          h.8 space
+          8 [:
+            h.8 space
+          ;] with-aligned-allot
+        ;] with-aligned-allot
+      ;] with-aligned-allot
+    ;
+
+Afterwards, execute:
+
     test 20011100 20011110 20011120 20011100 20011108 20011110  ok
 
 Here we can see how the dictionary address put on the stack by `with-aligned-allot` behaves like an upward-growing stack, with the dictionary pointer increasing by the specified amount (along with alignment) for each call to `with-aligned-allot` and decreasing back to its original value afterwards.
