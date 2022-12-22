@@ -14,15 +14,18 @@ Tasks, including their data and return stacks and dictionary spaces, are alloted
 
 For a basic example of multitasking under zeptoforth, consider the following:
 
-    task import  ok
-    : do-task 25 0 ?do i . 1000 ms loop ;  ok
-    : test  ok
-      0 ['] do-task 256 128 512 spawn run  ok
-      4000 ms  ok
-      0 ['] do-task 256 128 512 spawn run  ok
-      4000 ms  ok
-      0 ['] do-task 256 128 512 spawn run  ok
-    ;  ok
+    task import
+    : do-task 25 0 ?do i . 1000 ms loop ;
+    : test
+      0 ['] do-task 256 128 512 spawn run
+      4000 ms
+      0 ['] do-task 256 128 512 spawn run
+      4000 ms
+      0 ['] do-task 256 128 512 spawn run
+    ;
+
+Afterwards, execute:
+
     test 0 1 2 3 4 0 5 1 6 2 7 3  ok
     4 8 0 5 9 1 6 10 2 7 11 3 8 12 4 9 13 5 10 14 6 11 15 7 16 12 8 13 17 9 14 18 10 15 19 11 16 20 12 17 21 13 18 22 14 19 23 15 20 24 16 21 17 22 18 23 19 24 20 21 22 23 24
 
@@ -36,19 +39,22 @@ Within that set of tasks multitasking is *not* round robin, but rather the highe
 
 For an example of code that uses multiple priority levels, take the following:
 
-    task import  ok                          
-    variable high-task  ok                   
-    variable low-task  ok                    
-    : do-high  ok                            
-      1 current-task task-priority!  ok
-      begin  ok
-        1000 ms 4 0 do ." *" 1000000 0 do loop loop  ok
-      again ;  ok
-    : do-low  ok
-      0 current-task task-priority!  ok
-      begin ." ." 1000000 0 do loop again ;  ok
-    0 ' do-high 256 128 512 spawn high-task !  ok
-    0 ' do-low 256 128 512 spawn low-task !  ok
+    task import                          
+    variable high-task                   
+    variable low-task                    
+    : do-high                            
+      1 current-task task-priority!
+      begin
+        1000 ms 4 0 do ." *" 1000000 0 do loop loop
+      again ;
+    : do-low
+      0 current-task task-priority!
+      begin ." ." 1000000 0 do loop again ;
+    0 ' do-high 256 128 512 spawn high-task !
+    0 ' do-low 256 128 512 spawn low-task !
+
+Afterwards, execute:
+
     high-task @ run low-task @ run  ok         
     ......****.....****.....****.....****......****.....****reboot
 
@@ -58,13 +64,16 @@ Here we have two task, one of high priority that prints stars and one of low pri
 
 For a basic example of multiprocessing on the RP2040, take the following:
 
-    task import  ok                      
-    : stars 25 0 ?do ." *" 1000 ms loop ;  ok
-    : dots 100 0 ?do ." ." 250 ms loop ;  ok
-    : test  ok                           
-      0 ['] stars 256 128 512 0 spawn-on-core run  ok
-      0 ['] dots 256 128 512 1 spawn-on-core run  ok
-    ;  ok
+    task import                      
+    : stars 25 0 ?do ." *" 1000 ms loop ;
+    : dots 100 0 ?do ." ." 250 ms loop ;
+    : test                           
+      0 ['] stars 256 128 512 0 spawn-on-core run
+      0 ['] dots 256 128 512 1 spawn-on-core run
+    ;
+
+Afterwards, execute:
+
     test  ok
     .*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*....*...
 
@@ -80,13 +89,16 @@ There are two primary words used to suspend a task for a set period of time. The
 
 All blocking operations other than `ms` and `delay` may have a timeout set for them in ticks through setting the user variable `timeout`, where then after the start of the operation if a time greater than `timeout` ticks passes, interrupts being disabled aside, the exception `x-timed-out` is raised.
 
-    task import  ok                                                               
-    fchan import  ok                                                              
-    fchan-size buffer: my-fchan  ok                                               
-    my-fchan init-fchan  ok
-    : consumer  ok
-      100000 timeout !  ok
-      begin [: my-fchan recv-fchan ;] extract-allot-cell . again ;  ok
+    task import            
+    fchan import
+    fchan-size buffer: my-fchan
+    my-fchan init-fchan
+    : consumer
+      100000 timeout !
+      begin [: my-fchan recv-fchan ;] extract-allot-cell . again ;
+
+Afterwards, execute the following:
+
     0 ' consumer 256 128 512 spawn run  ok
     block timed out
 
@@ -100,16 +112,19 @@ Note that locks in zeptoforth provide protection against a situation known has *
 
 For a basic example of the use of locks, take the following:
 
-    task import  ok
-    lock import  ok
-    variable foo-task  ok
-    variable bar-task  ok
-    lock-size buffer: my-lock  ok
-    : foo ( -- ) begin [: ." foo" ;] my-lock with-lock 1000 ms again ;  ok
-    : bar ( -- ) begin [: ." bar" ;] my-lock with-lock 1000 ms again ;  ok
-    my-lock init-lock  ok
-    0 ' foo 256 128 512 spawn foo-task !  ok
-    0 ' bar 256 128 512 spawn bar-task !  ok
+    task import
+    lock import
+    variable foo-task
+    variable bar-task
+    lock-size buffer: my-lock
+    : foo ( -- ) begin [: ." foo" ;] my-lock with-lock 1000 ms again ;
+    : bar ( -- ) begin [: ." bar" ;] my-lock with-lock 1000 ms again ;
+    my-lock init-lock
+    0 ' foo 256 128 512 spawn foo-task !
+    0 ' bar 256 128 512 spawn bar-task !
+
+Afterwards, execute:
+
     foo-task @ run bar-task @ run foo ok
     barfoobarfoobarfoobarfoobarfoobarfoobarfoobarfoobarfoobarfoobarfoobar
 
@@ -121,12 +136,15 @@ Semaphores in zeptoforth are typical semaphores, and may be unlimited or have a 
 
 For an example of semaphores in action, take the following example:
 
-    task import  ok                                                    
-    sema import  ok                                                    
-    sema-size buffer: my-sema  ok                                      
-    no-sema-limit 0 my-sema init-sema  ok                              
-    0 :noname begin my-sema take ." *** " again ; 256 128 512 spawn run  ok
-    0 :noname begin my-sema take ." xxx " again ; 256 128 512 spawn run  ok
+    task import                                                    
+    sema import                                                    
+    sema-size buffer: my-sema                                      
+    no-sema-limit 0 my-sema init-sema                              
+    0 :noname begin my-sema take ." *** " again ; 256 128 512 spawn run
+    0 :noname begin my-sema take ." xxx " again ; 256 128 512 spawn run
+
+Afterwards, execute:
+
     my-sema give  ok
     *** my-sema give  ok
     xxx my-sema give  ok
@@ -142,13 +160,16 @@ Task notifications provide a lightweight way of signaling to individual tasks, w
 
 For an example of task notifications in action, take the following:
 
-    task import  ok                                                     
-    2 constant mailbox-count  ok                                        
-    mailbox-count cells buffer: mailboxes  ok                           
-    mailboxes mailbox-count cells 0 fill  ok                            
-    variable consumer  ok                                               
-    0 :noname begin 0 wait-notify . again ; 256 128 512 spawn consumer !  ok
-    mailboxes mailbox-count consumer @ config-notify  ok                
+    task import                                                     
+    2 constant mailbox-count                                        
+    mailbox-count cells buffer: mailboxes                           
+    mailboxes mailbox-count cells 0 fill                            
+    variable consumer                                               
+    0 :noname begin 0 wait-notify . again ; 256 128 512 spawn consumer !
+    mailboxes mailbox-count consumer @ config-notify
+
+Afterwards, execute:
+          
     consumer @ run  ok
     0 consumer @ notify 0  ok
     0 consumer @ notify 0  ok
@@ -166,18 +187,21 @@ Here we first initialize space for two mailboxes, then we create a task which wa
 
 For a basic example of message-passing using queue channels, take the following:
 
-    chan import  ok
-    task import  ok
-    cell constant element-size  ok
-    4 constant element-count  ok
-    element-size element-count chan-size buffer: my-chan  ok
-    element-size element-count my-chan init-chan  ok
-    variable value  ok
-    0 value !  ok
-    : put value @ [: my-chan send-chan ;] provide-allot-cell 1 value +! ;  ok
-    : get [: my-chan recv-chan ;] extract-allot-cell . ;  ok
-    : producer 256 0 ?do put loop ;  ok
-    : consumer begin get again ;  ok
+    chan import
+    task import
+    cell constant element-size
+    4 constant element-count
+    element-size element-count chan-size buffer: my-chan
+    element-size element-count my-chan init-chan
+    variable value
+    0 value !
+    : put value @ [: my-chan send-chan ;] provide-allot-cell 1 value +! ;
+    : get [: my-chan recv-chan ;] extract-allot-cell . ;
+    : producer 256 0 ?do put loop ;
+    : consumer begin get again ;
+
+Afterwards, execute:
+
     0 ' producer 256 128 512 spawn run  ok
     0 ' consumer 256 128 512 spawn run  ok
     0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149 150 151 152 153 154 155 156 157 158 159 160 161 162 163 164 165 166 167 168 169 170 171 172 173 174 175 176 177 178 179 180 181 182 183 184 185 186 187 188 189 190 191 192 193 194 195 196 197 198 199 200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216 217 218 219 220 221 222 223 224 225 226 227 228 229 230 231 232 233 234 235 236 237 238 239 240 241 242 243 244 245 246 247 248 249 250 251 252 253 254 255
@@ -192,17 +216,20 @@ Rendezvous channels are synchronous channels with no buffer that involve a hands
 
 For a basic example of message-passing using rendezvous channels (aka "fchannels"), take the following:
 
-    task import  ok                                                               
-    fchan import  ok                                                              
-    variable producer-task  ok                                                    
-    variable consumer-task  ok                                                    
-    fchan-size buffer: my-fchan  ok                                               
-    : producer ( -- )  ok                                                         
-      0 begin dup [: my-fchan send-fchan ;] provide-allot-cell 1+ 1000 ms again ;  ok
-    : consumer ( -- ) begin [: my-fchan recv-fchan ;] extract-allot-cell . again ;  ok
-    my-fchan init-fchan  ok                                                       
-    0 ' producer 256 128 512 spawn producer-task !  ok                            
-    0 ' consumer 256 128 512 spawn consumer-task !  ok                            
+    task import
+    fchan import
+    variable producer-task
+    variable consumer-task
+    fchan-size buffer: my-fchan
+    : producer ( -- )
+      0 begin dup [: my-fchan send-fchan ;] provide-allot-cell 1+ 1000 ms again ;
+    : consumer ( -- ) begin [: my-fchan recv-fchan ;] extract-allot-cell . again ;
+    my-fchan init-fchan
+    0 ' producer 256 128 512 spawn producer-task !
+    0 ' consumer 256 128 512 spawn consumer-task !
+
+Afterwards, execute:
+                          
     producer-task @ run  ok                                                       
     consumer-task @ run  ok                                                       
     0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 consumer-task @ stop  ok
@@ -217,15 +244,25 @@ Bidirectional channels are very similar to rendezvous channels, but instead of b
 
 For a simple example of bidirectional channels in action, take the following:
 
-    task import  ok
-    rchan import  ok
-    rchan-size buffer: my-rchan  ok
-    my-rchan init-rchan  ok
-    : consumer begin [: my-rchan recv-rchan ;] extract-allot-cell  ok
-                     [: my-rchan reply-rchan ;] provide-allot-cell again ;  ok
-    : producer 32 0 ?do  ok
-                 i [: [: my-rchan send-rchan ;] extract-allot-cell ;]  ok
-                 provide-allot-cell . loop ;  ok
+    task import
+    rchan import
+    rchan-size buffer: my-rchan
+    my-rchan init-rchan
+    : consumer
+      begin
+        [: my-rchan recv-rchan ;] extract-allot-cell
+        [: my-rchan reply-rchan ;] provide-allot-cell
+      again
+    ;
+    : producer
+      32 0 ?do
+        i [: [: my-rchan send-rchan ;] extract-allot-cell ;]
+        provide-allot-cell .
+      loop
+    ;
+
+Afterwards, execute:
+
     0 ' consumer 256 128 512 spawn run  ok
     0 ' producer 256 128 512 spawn run  ok
     0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 
@@ -238,21 +275,25 @@ Byte streams are like queue channels, except they involve arbitrary sequences of
 
 Take the following example of byte streams in use:
 
-    task import  ok                                                               
-    stream import  ok                                                             
-    32 constant stream-buf-size  ok
-    16 constant send-buf-size  ok
-    4 constant recv-buf-size  ok
-    stream-buf-size stream-size buffer: my-stream  ok
-    send-buf-size buffer: send-buf  ok
-    recv-buf-size buffer: recv-buf  ok
-    s" 0123456789ABCDEF" send-buf swap move  ok
-    stream-buf-size my-stream init-stream  ok
-    : consumer begin recv-buf dup recv-buf-size my-stream recv-stream type again ;  ok
-    : producer  ok
-      4 0 ?do  ok
-        cr 4 0 ?do send-buf send-buf-size my-stream send-stream loop 1000 ms  ok
-      loop ;  ok
+    task import
+    stream import
+    32 constant stream-buf-size
+    16 constant send-buf-size
+    4 constant recv-buf-size
+    stream-buf-size stream-size buffer: my-stream
+    send-buf-size buffer: send-buf
+    recv-buf-size buffer: recv-buf
+    s" 0123456789ABCDEF" send-buf swap move
+    stream-buf-size my-stream init-stream
+    : consumer begin recv-buf dup recv-buf-size my-stream recv-stream type again ;
+    : producer
+      4 0 ?do
+        cr 4 0 ?do send-buf send-buf-size my-stream send-stream loop 1000 ms
+      loop
+    ;
+
+Afterwards, execute the following:
+
     0 ' consumer 256 128 512 spawn run  ok
     0 ' producer 256 128 512 spawn run  ok
     
@@ -269,26 +310,29 @@ A "simple" channel is a queue channel that is interrupt service routine-safe as 
 
 Take the following example:
 
-    task import  ok
-    schan import  ok
-    8 constant element-count  ok
-    cell constant element-size  ok
-    element-size element-count schan-size buffer: my-schan  ok
-    element-size element-count my-schan init-schan  ok
-    variable producer0-task  ok
-    variable producer1-task  ok
-    variable consumer-task  ok
-    : producer ( n -- )  ok
-      dup 32 + swap begin 2dup > while  ok
-        [: dup [: my-schan send-schan-no-block ;] provide-allot-cell ;] try 0= if  ok
-          2 +  ok
-        then  ok
-      repeat 2drop  ok
-    ;  ok
-    : consumer ( -- ) begin [: my-schan recv-schan ;] extract-allot-cell . again ;  ok
-    0 1 ' producer 256 128 512 spawn producer0-task !  ok
-    1 1 ' producer 256 128 512 spawn producer1-task !  ok
-    0 ' consumer 256 128 512 spawn consumer-task !  ok
+    task import
+    schan import
+    8 constant element-count
+    cell constant element-size
+    element-size element-count schan-size buffer: my-schan
+    element-size element-count my-schan init-schan
+    variable producer0-task
+    variable producer1-task
+    variable consumer-task
+    : producer ( n -- )
+      dup 32 + swap begin 2dup > while
+        [: dup [: my-schan send-schan-no-block ;] provide-allot-cell ;] try 0= if
+          2 +
+        then
+      repeat 2drop
+    ;
+    : consumer ( -- ) begin [: my-schan recv-schan ;] extract-allot-cell . again ;
+    0 1 ' producer 256 128 512 spawn producer0-task !
+    1 1 ' producer 256 128 512 spawn producer1-task !
+    0 ' consumer 256 128 512 spawn consumer-task !
+
+Afterwards, execute:
+
     consumer-task @ run producer0-task @ run producer1-task @ run 0 2 4 6 8  ok
     10 1 12 3 14 16 18 20 22 24 26 28 30 5 7 9 11 13 15 17 19 21 23 25 27 29 31
 
