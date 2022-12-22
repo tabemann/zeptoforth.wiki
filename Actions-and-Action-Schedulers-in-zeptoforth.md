@@ -91,7 +91,9 @@ Then, take the following:
     action import
     action-pool import
     pool import
-    
+
+Here we import all the modules we need into the current namespace.
+
     \ The particle structure
     begin-structure particle-size
       
@@ -107,7 +109,9 @@ Then, take the following:
       2field: particle-y-delta
       
     end-structure
-    
+
+Here we define the structure containing the state of each particle.
+
     \ The width and height of the display in pixels
     128 constant my-width
     64 constant my-height
@@ -121,7 +125,9 @@ Then, take the following:
     
     \ The speed of the particles
     20,0 2constant my-particle-speed
-    
+
+Here we define a number of basic constants for controlling our particle system.
+
     \ The size in bytes of the SSD1306 framebuffer
     my-width my-height bitmap-buf-size constant my-buf-size
     
@@ -130,7 +136,9 @@ Then, take the following:
     
     \ The SSD1306 display
     <ssd1306> class-size buffer: my-ssd1306
-    
+
+Here we allot space for our `<ssd1306>` object for our SSD1306-based display and its framebuffer.
+
     \ The size in bytes of the sprite buffer
     my-sprite-width my-sprite-height bitmap-buf-size constant my-sprite-buf-size
     
@@ -139,7 +147,9 @@ Then, take the following:
     
     \ The sprite
     <bitmap> class-size buffer: my-sprite
-    
+
+Here we allot space for our `<bitmap>` object for our sprite and its buffer.
+
     \ The task pool, for running the particle system
     1 task-pool-size buffer: my-task-pool
     
@@ -157,13 +167,19 @@ Then, take the following:
     
     \ The memory for the memory pool
     my-pool-size buffer: my-pool-data
-    
+
+Here we allot space for our task pool, our action schedule, our action pool for our particles' actions and the action for our display updater, and our pool for the states of each particle.
+
     \ Whether the display, the sprite, and the particle system have been initialized
     false value inited?
-    
+
+Here we have a flag for whether the particle system and its data structures have already been initialized.
+
     \ How many particles are ready for display
     variable particle-ready-count
-    
+
+Here we have a counter storing how many particles are ready to be displayed.
+
     \ Initialize the display
     : init-display ( -- )
       14 15 my-buf my-width my-height SSD1306_I2C_ADDR 1
@@ -179,7 +195,9 @@ Then, take the following:
       $FF 0 4 1 2 my-sprite set-rect-const
       $FF 1 2 3 1 my-sprite set-rect-const
     ;
-    
+
+Here we initialize our SSD1306-based display, on GPIO pins 14 and 15 of I2C peripheral 1 of our RP2040, and our sprite bitmap.
+
     \ Initialize the test overall
     : init-test ( -- )
       init-display
@@ -191,14 +209,18 @@ Then, take the following:
       my-pool-data my-pool-size my-pool add-pool
       true to inited?
     ;
-    
+
+Here we do the bulk of initialization, including calling `init-display` and `init-sprite` and setting up the schedule, the task pool, the action pool, and the pool for our particles states.
+
     \ Draw a particle to the display (or erase it, as it is using XOR)
     : draw-particle ( -- )
       0 current-data particle-x 2@ nip my-sprite-width
       0 current-data particle-y 2@ nip my-sprite-height
       my-sprite my-ssd1306 xor-rect
     ;
-    
+
+Here we draw the sprite for a particle to the SSD1306-based display's framebuffer in XOR mode.
+
     \ Bounce a particle off the edges of the display
     : bounce-particle ( -- )
       current-data particle-x 2@ 0,0 d<= if
@@ -220,7 +242,9 @@ Then, take the following:
         then
       then
     ;
-    
+
+Here we handle bouncing particles off the edges of the display.
+
     \ Move a particle
     : move-particle ( -- )
       systick-counter { current-systick }
@@ -233,7 +257,9 @@ Then, take the following:
       current-data particle-y 2+!
       bounce-particle
     ;
-    
+
+Here we handle moving particles, depending on how much time (in seconds) has passed since the last time the particle has been updated, and we call `bounce-particle` to handle the case of particles bouncing off the edges of the display.
+
     \ Carry out one cycle of a particle
     defer particle-cycle
     :noname
@@ -247,7 +273,9 @@ Then, take the following:
       draw-particle
       ['] particle-cycle yield-action
     ; ' particle-cycle defer!
-    
+
+Here we implement the main cycle of each particle's action; we only erase or move particles if all particles have already been drawn to the SSD1306-based display's framebuffer, which we determine by the value of `particle-ready-count`, which we increment if it is not at its maximum value of `my-particle-count`.
+
     \ Initialize a particle
     : init-particle ( -- )
       my-pool allocate-pool { particle }
@@ -260,7 +288,9 @@ Then, take the following:
       my-schedule particle ['] particle-cycle
       my-action-pool add-action-from-pool drop
     ;
-    
+
+Here we initialize a new particle, including allocating the particle's action from the action pool and allocating the particle's state structure from the pool.
+
     \ Update the display if all the particles are ready
     defer display-update
     :noname
@@ -269,13 +299,17 @@ Then, take the following:
       then
       ['] display-update yield-action
     ; ' display-update defer!
-    
+
+Here we have the loop of the display updater; we update the SSD1306-based display from its framebuffer if all the particles have already been drawn to the framebuffer.
+
     \ Initialize the display updater
     : init-updater ( -- )
       my-schedule 0 ['] display-update
       my-action-pool add-action-from-pool drop
     ;
-    
+
+Here we initialize the display updater's action, allocating an action from the action pool.
+
     \ Begin bouncing particles
     : run-bounce ( -- )
       inited? not if
@@ -291,13 +325,17 @@ Then, take the following:
         my-ssd1306 update-display
       ;] my-task-pool spawn-from-task-pool run
     ;
-    
+
+Here we run the particle system, first initializing it if it has not already been initialized, then allocating a task from the task pool, which first sets `particle-ready-count` to 0 indicating that all the particles need to be drawn, then runs the schedule. Once the schedule is stopped, it sets `particle-ready-count` back to 0 and then it clears and re-displays the SSD1306-based display.
+
     \ Stop bouncing particles
     : stop-bounce ( -- )
       inited? if
         my-schedule stop-schedule
       then
     ;
+
+Here we stop the particle system's schedule of the particle system has already been initialized.
 
 When `run-bounce` is executed, the display, the sprite, and the particle system is initialized if it had not already been, and afterwards the particle system is run, with multiple bouncing sprites being displayed on the SSD1306-based display. Afterwards, when `stop-bounce` is executed, the particle system is paused and the display is cleared. If `run-bounce` were to be executed again, the particle system would pick up where it left off and begins being displayed again.
 
