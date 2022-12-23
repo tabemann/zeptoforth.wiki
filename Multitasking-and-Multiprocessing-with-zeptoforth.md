@@ -83,7 +83,7 @@ Here we initialize and then start two tasks, one on core 0 which prints a star e
 
 The current time since bootup can be gotten by executing `systick-counter` in the `systick` module. This is the number of ticks, which are typically 100 microseconds in length, since bootup. Note that turning off interrupts (with `disable-int` or even when writing to or erasing flash) for extended periods of time may cause `systick-counter` to fail to increment properly for those periods of time.
 
-There are two primary words used to suspend a task for a set period of time. The simplest is `ms` ( milliseconds -- ), which takes a number of milliseconds (which are normally equivalent to 10 ticks) and suspends the current task for that period of time. More complex is `delay` ( start-tick delay-ticks task -- ), which delays *task* for *delay-ticks* after *start-tick*. Note that there is `last-delay` ( task -- start-ticks delay-ticks ), which returns the starting tick and the number of delay ticks for which *task* was last delayed (including through the use of `ms`).
+There are two primary words used to suspend a task for a set period of time. The simplest is `ms` ( milliseconds -- ), which takes a number of milliseconds (which are normally equivalent to 10 ticks) and suspends the current task for that period of time. More complex is `delay` ( delay-ticks start-tick task -- ), which delays *task* for *delay-ticks* after *start-tick*. Note that there is `last-delay` ( task -- delay-ticks start-ticks ), which returns the starting tick and the number of delay ticks for which *task* was last delayed (including through the use of `ms`).
 
 # Timeouts
 
