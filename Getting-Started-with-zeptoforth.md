@@ -311,19 +311,21 @@ This example also shows the usage of quotations defined by `[:` and `;]`. Quotat
 
 # Initialization and Turnkey Operation
 
-To initialize state (e.g. variables) on bootup or provide turnkey operation, define the word `init` in flash. Any `init` must, as the first thing it does, call `init` to initialize any other state needed; failing to do so will break zeptoforth, as there is critical setup which is done by preexisting `init` words. Then, in your `init` initialize whatever state you need initialize. If turnkey operation is desired, then after all initialization is complete implement your turnkey functionality. Take the following:
+To initialize state (e.g. variables) on bootup, define the word `init` in flash. Any `init` must, as the first thing it does, call `init` to initialize any other state needed; failing to do so will break zeptoforth, as there is critical setup which is done by preexisting `init` words. Then, in your `init` initialize whatever state you need initialize.
 
-    compile-to-flash  ok                                            
-    variable counter  ok                                            
-    : do-counter begin counter @ . 1000 ms 1 counter +! key? until ;  ok
-    : init init 0 counter ! do-counter ;  ok                        
-    reboot 0 1 2 3 4 5 6 7 8 9 
+However, if `turnkey` operation is specifically desired, a better approach is to define `turnkey` in flash with it doing everything one wants to do as a turnkey; if one wants to return the user to the REPL, simply return from `turnkey`. Note that `turnkey` is always executed after `init`, even if `init` is defined after `turnkey`. Take the following:
+
+    compile-to-flash  ok
+    variable counter  ok
+    : init init 0 counter ! ;  ok
+    : turnkey begin counter @ . 1000 ms 1 counter +! key? until ;  ok
+    reboot 0 1 2 3 4 5 6 7 8 9 10 
     Welcome to zeptoforth
-    Built for rp2040, version 0.33.1, on Fri May 6 07:24:51 PM CDT 2022
+    Built for rp2040, version 0.52.3, on Sat Dec 24 02:51:02 PM CST 2022
     zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
      ok
 
-Here we first initialize on bootup everything else that needs initialization before this point. Afterwards, we initialize the variable `counter` that had been compiled to flash to zero. Finally, we print out the value of `counter`, wait one second, and then increment it until the user presses a key. Once the user presses a key, the welcome message is displayed and the user is presented with the REPL.
+Here we first initialize on bootup everything else that needs initialization before this point. Afterwards, we initialize the variable `counter` that had been compiled to flash to zero. Finally, with our turnkey defined as `turkney`, we print out the value of `counter`, wait one second, and then increment it until the user presses a key. Once the user presses a key, the welcome message is displayed and the user is presented with the REPL.
 
 # Basic Multitasking
 
