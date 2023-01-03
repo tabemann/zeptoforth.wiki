@@ -1,6 +1,6 @@
 # Installing zeptoforth
 
-To load the zeptoforth image (whether just the kernel or an image including precompiled Forth code) onto an STM32L476, STM32F407, or STM32F746 DISCOVERY board, first install st-flash, then attach the DISCOVERY board to one's PC via USB and execute:
+To load the zeptoforth image (whether just the kernel or an image including precompiled Forth code) onto an STM32L476, STM32F407, or STM32F746 DISCOVERY board or STM32F411 "Black Pill", first install st-flash, then attach the DISCOVERY board to one's PC via USB and execute:
 
     $ st-flash erase
     $ st-flash write <location of the zeptoforth image> 0x08000000
@@ -30,6 +30,7 @@ and where \<platform> is one of
 * `stm32f407`
 * `stm32f746`
 * `stm32l476`
+* `stm32f411`
 * `rp2040`
 
 Note that for the `rp2040` platform, to load code with the bootloader onto the Raspberry Pi Pico one needs a `.uf2` file rather than a `.bin` file, unlike the other platforms, which will be located in the same location. Note that these files contain a boot block with a CRC32 checksum. Also note that from release 0.35.0 on the `rp2040` platform does not have the `full_swdcom` or `mini_swdcom` builds as swdcom does not properly function on this platform.
@@ -48,13 +49,17 @@ This build a `zeptoforth.<platform>.bin`, a `zeptoforth.<platform>.ihex`, and a 
 
 # Using the zeptoforth Console and Uploading Source Code
 
-To use the board on Linux, download and install e4thcom (at https://wiki.forth-ev.de/doku.php/en:projects:e4thcom), swdcom (at http://github.com/crest/swdcom), GNU Screen (at https://www.gnu.org/software/screen/), or picocom (at https://github.com/npat-efault/picocom). To use the board on xBSD, the same applies, except that e4thcom does not work under xBSD. To use the board on Windows, it is highly recommend one uses escom (https://github.com/Edzelf/escom), which provides e4thcom-like functionality for Windows.
+The most recommended approach of using zeptoforth is to use [zeptocom.js](https://tabemann.github.io/zeptocomjs/zeptocom.html), a web serial terminal designed for Forth and for zeptoforth in particular which uses the Web Serial API and may be used under Chrome or Chromium, which have been tested to work under Linux and Windows (but Chromium has been reported to have issues connecting via serial on FreeBSD). zeptocom.js provides a full-fledged environment to interact with zeptoforth with, with seamless support for mass code uploads, error detection, multiple edit tabs, multiple terminal tabs, source file includes, symbol replacement, REPL history, and history completion.
 
-The following applies if one is using e4thcom: If one is using an STM32F407 DISCOVERY or Raspberry Pi Pico board, attach a USB-to-serial converter to your machine (make sure you have the proper permissions to access its device file) and, for the STM32F407 DISCOVERY board, attach the RXD pin on the converter to PA2 on the board and the TXD pin on the converter to PA3 on the board or, for the Raspberry Pico, attach the RXD pin on the converter to GPIO0 on the board and the TXD pin on the converter to GPIO1 on the board with jumper cables. Then, from the zeptoforth base directory execute:
+One may also use typical terminal emulators to interact with zeptoforth aside from using zeptocom.js. On Linux, on may download and install [e4thcom](https://wiki.forth-ev.de/doku.php/en:projects:e4thcom), [swdcom](http://github.com/crest/swdcom), [GNU Screen](https://www.gnu.org/software/screen/), or [picocom](https://github.com/npat-efault/picocom), To use the board on xBSD, the same applies, except that e4thcom does not work under xBSD. To use the board on Windows, one may download and install [TeraTerm](https://ttssh2.osdn.jp/index.html.en). Note that of all these, only e4thcom and swdcom provide flow control when doing mass code uploads.
+
+When using zeptocom.js or some other serial terminal emulator with zeptoforth (note that swdcom is not a *serial* terminal emulator per se) with the STM32F407 DISCOVERY, STM32F411 "Black Pill", and Raspberry Pi Pico boards, the following applies: Attach a USB-to-serial converter to your machine and make sure you have the proper permissions to access its device file. For the STM32F407 DISCOVERY or the STM32F411 "Black Pill" board, connect the RXD pin on the converter to PA2 on the board and the TXD pin on the converter to PA3 on the board. For the Raspberry Pi Pico, connect the RXD pin on the converter to GPIO0 (pin 1) on the board and the TXD pin on the converter to GPIO1 (pin 2) on the board. When using the STM32F746 or STM32L476 DISCOVERY boards, a USB serial device is provided simply by connecting a serial cable between the board at one's computer.
+
+If one is using e4thcom, after having installed it, from the zeptoforth base directory execute:
 
     $ e4thcom -t noforth -b B115200 -d <device, typically one of ttyACM0 or ttyUSB0>
 
-Once e4thcom comes up, execute (including the leading '#'), for the STM32L476 DISCOVERY:
+If one is using a bare kernel image, to install a complete system, after one has connected with one's board with zeptocom.js or e4thcom, execute (including the leading '#'), for the STM32L476 DISCOVERY:
 
     #include src/stm32l476/forth/setup_<type>.fs
 
@@ -66,13 +71,17 @@ or, for the STM32F746 DISCOVERY:
 
     #include src/stm32f746/forth/setup_<type>.fs
 
+or, for the STM32F411 "Black Pill";
+
+    #include src/stm32f411/forth/setup_<type>.fs
+
 or, for the Raspberry Pi Pico:
 
     #include src/rp2040/forth/setup_<type>.fs
 
 where \<type> is one of the types given above, with the meanings given above.
 
-This will load the auxiliary Forth routines that would be useful to have onto the MCU. This code is that is included in the `zeptoforth_<type>-<version>.bin` images along with the kernel itself. The last thing that is included for full builds is a "cornerstone" named `restore-state` which, when executed, as follows:
+This will load a complete zeptoforth installation onto the MCU. This code is that is included in the `zeptoforth_<type>-<version>.bin` images along with the kernel itself, and is unneeded (and indeed will not work) if one has installed a non-`kernel` build already. The last thing that is included for full builds is a "cornerstone" named `restore-state` which, when executed, as follows:
 
     restore-state
 
@@ -82,7 +91,17 @@ To do a restart by itself (which now does a full reset of the hardware), execute
 
     reboot
 
-Note that e4thcom is Linux-specific. Another terminal emulator to use with zeptoforth is GNU Screen. One must configure it to use 115200 baud, 8 data bits, 1 stop bit, and currently there is no support for flow control with GNU Screen. Note that zeptoforth uses ACK and NAK for flow control, with ACK indicating readiness to accept a new line of input, and NAK indicating an error; these are not supported by GNU Screen. As a result, one would  have to use `slowpaste 5` with screen to set a proper paste speed. (This is far slower than the ACK/NAK method used with e4thcom.) Additionally, as screen does not honor directives to load files automatically, one will need to use `readbuf <path>` and `paste <path>` to paste files into the terminal manually.
+If one is using an ordinary serial terminal emulator, issuing Control-C, or if one is using zeptocom.js, clicking Reboot will result in a best-effort attempt to reboot zeptoforth even if the REPL is not active. Note that this is not guaranteed to work; if zeptoforth's state is sufficiently corrupted, this may not work. Also note that this will not work with a bare `kernel` install unless the console is polled. If one is using swdcom, Control-C will normally force zeptoforth to reboot unless the CPU is in a completely non-functional state.
+
+Additionally, if one is using an ordinary serial terminal emulator or swdcom, issuing Control-T, or if one is using zeptocom.js, clicking Attention followed by typing `z` (if one is using zeptocom.js, one will have to follow this with Enter) will send an exception to the main task, which, if uncaught or re-raised, will return control to the REPL provided that the state is sufficiently functional. Likewise, this is not available with a bare `kernel` install.
+
+If one has a `full` or `full_swdcom` installation, one may start the task monitor by issuing:
+
+    monitor::start-monitor
+
+Once one has done this, if one is using an ordinary serial terminal emulator or swdcom, issuing Control-T, or if one is using zeptocom.js, clicking Attention followed by typing `t` (if one is using zeptocom.js, one will have to follow this with Enter) will dump information on each running task to the console.
+
+One may use GNU Screen with zeptoforth. One must configure it to use 115200 baud, 8 data bits, 1 stop bit, and currently there is no support for flow control with GNU Screen. Note that zeptoforth uses ACK and NAK for flow control, with ACK indicating readiness to accept a new line of input, and NAK indicating an error; these are not supported by GNU Screen. As a result, one would  have to use `slowpaste 5` with screen to set a proper paste speed. (This is far slower than the ACK/NAK method used with e4thcom.) Additionally, as screen does not honor directives to load files automatically, one will need to use `readbuf <path>` and `paste <path>` to paste files into the terminal manually.
 
 A better approach than using `slowpaste`, `readbuf`, and `paste` with screen is to use `codeload3.py`, which is in the `utils` directory and which honors the e4thcom directives, so it can be used with the included `setup.fs` files without modification. It is invoked as follows:
 
@@ -113,4 +132,3 @@ which will build `bin/<version>/<platform>/zeptoforth_<build>-<version>.bin` and
     utils/make_uf2_image.sh <version> <platform> <TTY device> <build>
 
 which will build `bin/<version>/<platform>/zeptoforth_<build>-<version>.uf2` and the associated `.ihex` and `.bin` files. Note that `utils/make_uf2_image.sh` erases the contents of flash after it executes except for the zeptoforth kernel, as it is meant to be used with multiple different builds in a row; if one wants a particular build to be installed, execute `bootsel` at the console, mount the USB Mass Storage device, and the copies the desired build to the USB Mass Storage device.
-
