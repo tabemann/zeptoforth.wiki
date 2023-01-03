@@ -24,13 +24,20 @@ zeptoforth includes the following features:
 * Action scheduler support
 * Multicore support (on the Raspberry Pi Pico)
 * Double cell and fixed point numeric support
-* `value`s and lexically-scoped local variables
-* Lambda/quotation expressions
+* Lambda expressions
+* `value`s and lexically scoped local variables
+* Closures
+* Object orientation
 * A disassembler
 * SysTick support
 * User-reconfigurable processor exception vector support
 * Interrupt-driven serial IO
+* Rebooting via control-C on the console
 * GPIO support (including EXTI support on STM32 microcontrollers)
+* General UART support (in addition to serial console support)
+* One-shot ADC support
+* SPI (both master and slave) support
+* I2C (both master and slave) support (on the Raspberry Pi Pico)
 * Maps, including counted string and integer-keyed maps
 * Heap allocators
 * Memory pool allocators
@@ -39,12 +46,25 @@ zeptoforth includes the following features:
 * Temporary storage allocators (used to provide immediate string constants)
 * A line editor
 * LED drivers
+* SDHC/SDXC card support using SPI
+* FAT32 support on SDHC/SDXC cards
+* Support for code loading from files in FAT32 filesystems
+* User-level FAT32 tools
+* Best-effort fault recovery
 * Quad SPI flash storage support (on the STM32F746 DISCOVERY board and the Raspberry Pi Pico)
 * A block editor (on the STM32F746 DISCOVERY board and the Raspberry Pi Pico)
-* Random number generator support
+* Random number generator support (except on the STM32F411 "Black Pill" and STM32F411 Nucleo 64 boards)
 * Pseudorandom number generator support (using the TinyMT32 PRNG)
 * Programmable input/output support (on the Raspberry Pi Pico)
 * Optional swdcom support
+* Optional task monitor
+
+There is also support for loadable extras not included in any builds:
+
+* Bitmaps (in `extra/common/bitmap.fs`)
+* SSD1306-based displays (in `extra/common/ssd1306.fs`)
+* Monospace, bitmap fonts (in `extra/common/font.fs`)
+* A simple monospace, bitmap ASCII font (in `extra/common/simple_font.fs`)
 
 # Supported Hardware
 
@@ -54,6 +74,7 @@ It currently supports the following boards:
 * STM32F407 DISCOVERY
 * STM32L476 DISCOVERY
 * STM32F746 DISCOVERY
+* STM32F411 "Black Pill"
 
 It is highly recommended to acquire a Raspberry Pi Pico if one wants to try zeptoforth out, as these are inexpensive and, in this day and age of the Great Chip Shortage, still easy to acquire, whereas the other boards listed above may be difficult to impossible to acquire today.
 
