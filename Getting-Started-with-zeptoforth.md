@@ -1,10 +1,10 @@
 # Introduction
 
-First, obtain a supported piece of hardware, if you do not have one already. For the purposes of trying out zeptoforth, if you do not already have supported hardware, I would highly suggest getting a Raspberry Pi Pico — they are quite inexpensive, and compared to the other supported hardware they are easy to obtain at the present. Note that you will need to solder header pins onto a Raspberry Pi Pico, unless you find someone who is selling Raspberry Pi Pico's with pre-soldered pins, which will inevitably be at a premium cost-wise.
+First, obtain a supported piece of hardware, if you do not have one already. For the purposes of trying out zeptoforth, if you do not already have supported hardware, I would highly suggest getting a Raspberry Pi Pico — they are quite inexpensive, and compared to the other supported hardware they are easy to obtain at the present. Note that you will need to solder header pins onto a Raspberry Pi Pico, unless you find someone who is selling Raspberry Pi Picos with pre-soldered pins, which will inevitably be at a premium cost-wise.
 
-If a you already have more than one kind of supported hardware, there are trade-offs — the Raspberry Pi Pico supports multiprocessing, unlike the other supported hardware, but has poorer performance due to having Cortex-M0+ cores rather than a Cortex-M4 or Cortex-M7 core. This is due in part to the Raspberry Pi Pico's use of external Quad SPI flash combined with a limited-size (16K) XIP flash cache. Also, the Cortex-M0+ core used by the Raspberry Pi Pico is slower clock-for-clock than the more advanced Cortex-M4 or Cortex-M7 cores used by the STM32 platforms that are supported.
+If a you already have more than one kind of supported hardware, there are trade-offs — the Raspberry Pi Pico supports multiprocessing, unlike the other supported hardware, but has poorer performance due to having Cortex-M0+ cores rather than a Cortex-M4 or Cortex-M7 core. This is due in part to the Raspberry Pi Picos use of external Quad SPI flash combined with a limited-size (16K) XIP flash cache. Also, the Cortex-M0+ core used by the Raspberry Pi Pico is slower clock-for-clock than the more advanced Cortex-M4 or Cortex-M7 cores used by the STM32 platforms that are supported.
 
-Unless performance is at a premium, I would recommend installing it on your Raspberry Pi Pico even if you have other supported hardware. This is because if you manage to burn out the flash on it from extensive re-flashing (I actually accomplished this dubious achievement) you will be able to obtain another Raspberry Pi Pico to replace it. If you do so on an STM32F407, STM32L476, and STM32F746 DISCOVERY board, it is highly unlikely that you will be able to obtain another one until the Great Chip Shortage passes.
+Unless performance is at a premium, I would recommend installing it on your Raspberry Pi Pico even if you have other supported hardware. This is because if you manage to burn out the flash on it from extensive re-flashing (I actually accomplished this dubious achievement) you will be able to obtain another Raspberry Pi Pico to replace it. If you do so on an STM32F407, STM32L476, and STM32F746 DISCOVERY board, it is highly unlikely that you will be able to obtain another one until the Great Chip Shortage passes. One may have a chance of purchasing an STM32F411 "Black Pill", but even these are not quite as readily available as Raspberry Pi Picos.
 
 Then, [build/install zeptoforth and bring up the zeptoforth console](https://github.com/tabemann/zeptoforth/wiki/Installing-and-Building-zeptoforth-and-Using-the-zeptoforth-Console) on said hardware. Once you have a terminal session with the console up, you should see the following or something similar (it will vary based on what platform you are using, which version of zeptoforth you are using, and when zeptoforth's kernel was compiled):
 
@@ -162,6 +162,42 @@ To print all words in the current namespace issue `words`, as seen below:
     d*                  dmax                dmin                dabs
     2rot                4dup                x-domain-error      pi
     [snipped for brevity]
+
+To list the words in a specific module (also known as a wordlist), specify the name of the module followed by `words-in`:
+
+    spi words-in 
+    spi>buffer          buffer>spi          drain-spi           flush-spi
+    spi>?               >spi?               spi>                >spi
+    spi-pin             spi-alternate       spi-rx-handler!     disable-spi-loopback
+    enable-spi-loopback disable-spi-tx      enable-spi-tx       disable-spi
+    enable-spi          spi-data-size!      natl-microwire-spi  ti-ss-spi
+    motorola-spi        slave-spi           master-spi          spi-baud!
+    spi-internal        x-invalid-spi-data-size                 x-invalid-spi-clock
+    x-invalid-spi       
+     ok
+
+One may also look up all the words sharing a given prefix with `lookup` followed by the prefix:
+
+    lookup x- 
+    x-domain-error      x-not-found         x-already-defined   x-order-overflow
+    x-stack-underflow   x-stack-overflow    x-insufficient-data 
+    x-no-word-being-built                   x-compile-to-ram-only
+    x-not-compiling     x-token-expected    x-failed-parse      x-hook-needed
+    x-unknown-word      x-domain-error      x-not-found         x-already-defined
+    x-order-overflow    x-stack-underflow   x-stack-overflow    x-insufficient-data
+    x-no-word-being-built                   x-compile-to-ram-only
+    x-not-compiling     x-token-expected    x-failed-parse      x-hook-needed
+    x-unknown-word 
+     ok
+
+As with `words` and `words-in`, one may also look up all the words sharing a given prefix in a particular module with the module followed by `lookup-in` followed by the prefix:
+
+    task lookup-in x- 
+    x-interrupt-main    x-current-wait-notify                   
+    x-out-of-range-notify                   x-timed-out         
+    x-out-of-range-priority                 x-in-task-change    x-would-block
+    x-terminated        
+     ok
 
 To disassemble a selected word (rather than an address range) issue `see` followed by the word, as seen below:
 
