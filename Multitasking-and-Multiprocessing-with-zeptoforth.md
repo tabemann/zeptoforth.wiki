@@ -183,6 +183,20 @@ Afterwards, execute:
 
 Here we first initialize space for two mailboxes, then we create a task which waits on mailbox 0 with `wait-notify`, which returns the new value of the mailbox once the task is notified, and prints out its said value then, after which we initialize mailboxes for that task and subsequently run it. Then we use `notify` to simply notify mailbox 0 on the task twice, causing it to wake up and print out the contents of mailbox 0 (which we had initialized to zero). When we notify mailbox 1 on the task nothing happens, because the task is not waiting on mailbox 1. Then we notify mailbox 0 while setting its value to 1 and then 2, which wakes up the task each time and causes it to print out the new values of mailbox 0. When we notify mailbox 0 while setting its value to 3, nothing happens on the surface even though the value of the mailbox is set to 3 behind the scenes. Afterwards, we notify mailbox 0 while incrementing its value twice, which wakes up the task each time and cause it to print out the new values of mailbox 0, 3 and 4. Finally, we notify mailbox 1 while incrementing its value, which does nothing except increment the value of mailbox 1 to 4.
 
+# Task Signaling
+
+Exceptions can be sent to tasks with `signal`, which regardless of the execution state of a task triggers a specific exception within it. Take the following:
+
+    task import  ok
+    variable my-task  ok
+    : x-test ." this is a test exception" cr ;  ok
+    0 :noname 0 begin dup . 1+ 500 ms again ; 320 128 512 spawn dup my-task ! run 0  ok
+    1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18   ok
+    ' x-test my-task @ signal  ok
+    this is a test exception
+
+Here we create an exception named `x-test`, then create a new task which counts upward once each 500 milliseconds, then after 9 seconds we signal the task with `x-test`, which raises the exception within the task, ending its upward counting.
+
 # Queue Channels
 
 For a basic example of message-passing using queue channels, take the following:
@@ -343,3 +357,92 @@ Note that these producers use the non-blocking `send-schan-no-block`, which rais
 # "Simple" Locks
 
 "Simple" Locks are externally like ordinary locks, except that they are lower-overhead than ordinary locks, that they do not maintain an orderly queue of waiting tasks, and they do not handle priority inversion. They are used primarily for the construction of other multitasking synchronization and communication mechanisms, including ordinary locks. They are not recommended for maintaining mutual exclusion for any period of time but rather are meant to be used only momentarily, where longer blocking is provided by other means.
+
+# Task Termination Hooks
+
+Tasks can have termination hooks associated with them, which are called when the tasks terminate. Task termination hooks have the stack signature ( data reason -- ). They are executed in the context of the terminated task, after it has been reinitialized; note that doing so requires internally switching to another task first, so if all tasks are blocked, this will be delayed until a task becomes unblocked. If there are no other tasks on a given core, an "extra" task will be automatically created to enable a task termination hook to be called. Also, data can be associated with tasks which is passed to the termination hooks when they are executed. Additionally, there are task termination *reasons* which indicate why a task terminated. These are `terminated-normally` (1), indicating normal task exit; `terminated-killed` (2), indicating that a task was specifically terminated with `kill`; `terminated-crashed` (3), indicating a hardware exception triggered task termination; or a software exception's execution token, indicating that there was an uncaught software exception within the task (except in the main task, where uncaught software exceptions return control to the REPL). Take the following:
+
+    task import  ok
+    variable my-task  ok
+    0 :noname 10 0 do i . 500 ms loop ; 320 128 512 spawn my-task !  ok
+    :noname space ." REASON: " h.8 space ." DATA: " h.8 space ; my-task @ task-terminate-hook!  ok
+    $DEADBEEF my-task @ task-terminate-data!  ok
+    my-task @ run  ok
+    0 1 2 3 4 5 6 7 8 9  REASON: 00000001 DATA: DEADBEEF
+
+Here we create a task that counts from 0 to 9 and then exits normally, and set a task termination hook for it which outputs the task termination reason and the associates data we have set ($DEADBEEF). Then we run the task, which executes the task termination hook when it exits; the task termination reason $00000001 here indicates normal exit.
+
+Here is another example:
+
+    task import  ok
+    variable my-task  ok
+    0 :noname 10 0 do i . 500 ms loop current-task kill ; 320 128 512 spawn my-task !  ok
+    :noname space ." REASON: " h.8 space ." DATA: " h.8 space ; my-task @ task-terminate-hook!  ok
+    $DEADBEEF my-task @ task-terminate-data!  ok
+    my-task @ run  ok
+    0 1 2 3 4 5 6 7 8 9  REASON: 00000002 DATA: DEADBEEF
+
+This is a similar example, instead of the task we create exiting normally, we call `kill` against it. Note the task termination reason, $00000002, which indicates that the task has been killed.
+
+Here is yet another example:
+
+    Welcome to zeptoforth
+    Built for rp2040, version 0.55.0, on Mon Jan 2 03:05:43 PM CST 2023
+    zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
+     ok
+    task import  ok
+    variable my-task  ok
+    0 :noname 10 0 do i . 500 ms loop 1 @ ; 320 128 512 spawn my-task !  ok
+    :noname space ." REASON: " h.8 space ." DATA: " h.8 space ; my-task @ task-terminate-hook!  ok
+    $DEADBEEF my-task @ task-terminate-data!  ok
+    my-task @ run 0  ok
+    1 2 3 4 5 6 7 8 9 
+    *** HARD FAULT *** 
+    
+    Exception state: 
+        IPSR:           00000003
+        XPSR:           21000000
+        Return address: 20015B2E <no name> 20015ADE +00000050
+        LR:             10015387 ICSR_PENDSVSET! 10015374 +00000012
+        SP:             20041B74
+        R12:            DEADBEEF
+        R11:            00000000
+        R10:            DEADBEEF
+        R9:             DEADBEEF
+        R8:             DEADBEEF
+        R7:             20041984
+        R6:             00000001
+        R5:             DEADBEEF
+        R4:             DEADBEEF
+        R3:             00008000
+        R2:             20041B4C
+        R1:             0000000A
+        R0:             0000000A
+    
+    Data stack:
+        TOS:      00000001
+        20041984: FEDCBA98
+    
+    Return stack:
+        20041B80: 20041984
+        20041B84: 10029265 task-entry 1002925C +00000008
+    
+    Terminating task
+     REASON: 00000003 DATA: DEADBEEF
+
+This example is similar to the above examples, except that we deliberately trigger a hardware exception by carrying out an unaligned access with `1 @` (as the RP2040 does not allow unaligned accesses), resulting in a hardware exception dump and task termination, with a hardware exception being indicated by a reason of $00000003.
+
+Last but not least, take the following:
+
+    task import  ok
+    variable my-task  ok
+    : x-test ." this is a test" cr ;  ok
+    0 :noname 10 0 do i . 500 ms loop ['] x-test ?raise ; 320 128 512 spawn my-task !  ok
+    :noname space ." REASON: " h.8 space ." DATA: " h.8 space ; my-task @ task-terminate-hook!  ok
+    $DEADBEEF my-task @ task-terminate-data!  ok
+    my-task @ run  ok
+    0 ' x-test h.8 space 20015AE4  ok
+    1 2 3 4 5 6 7 8 9 this is a test
+     REASON: 20015AE4 DATA: DEADBEEF
+
+This is another example like the others, but here we raise the software exception `x-test`, whose execution token, $20015AE4, is reported as the reason for the task's termination.
