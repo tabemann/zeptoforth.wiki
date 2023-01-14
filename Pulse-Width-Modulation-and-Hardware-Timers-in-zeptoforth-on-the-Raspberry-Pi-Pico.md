@@ -16,7 +16,108 @@ Interrupts are signaled for slices for which interrupts have been enabled whenev
 
 The slices of the PWM peripheral are mapped such that for GPIO pins 0 through 15 slice zero corresponds to the pair of GPIO pin 0 and GPIO pin 1 as A and B pins, through slice seven which corresponds to the pair of GPIO pin 14 and GPIO pin 15 as A and B pins, and then for GPIO pins 16 through 29 slice zero also corresponds to the pair of GPIO pin 16 and GPIO pin 17 as A and B pins, through slice six which also corresponds to the pair of GPIO pin 28 and GPIO pin 29 as A and B pins.
 
-**More to come here**
+## Example
+
+Here is an example where we generate PWM pulses on one PWM slice's pin A (GPIO pin 6 of PWM slice 3) and then we count rising edges of the same PWM pulses on another PWM slice's pin B (GPIO pin 9 of PWM slice 4).
+
+Here is our imports and our constants:
+
+    pwm import
+    pin import
+    
+    \ PWM output index
+    3 constant pwm-out-index
+    
+    \ PWM input index
+    4 constant pwm-in-index
+    
+    \ PWM output GPIO pin
+    6 constant pwm-out-pin
+    
+    \ PWM input GPIO pin
+    9 constant pwm-in-pin
+    
+    \ PWM output wrap
+    3 constant pwm-out-wrap
+    
+    \ PWM input wrap
+    65535 constant pwm-in-wrap
+    
+    \ PWM output compare value
+    2 constant pwm-out-compare
+
+Here is our counter for counting pulses as a double cell. Note that we do not count individual pulses but rather we count the total number of pulses for each time that the PWM slice 4's counter wraps, triggering a PWM interrupt
+
+    \ Our counter
+    2variable counter
+
+Here is our PWM interrupt handler. As we are only raising PWM interrupts for one PWM slice we do not check for the individual slices. Each time this is called we increment `counter` by `pwm-in-wrap`, because this PWM interrupt is called for `pwm-in-wrap` intervals; there is no need here to check the actual state of the PWM slice 4's counter. When we are done we clear the PWM interrupt state.
+
+    \ Our interrupt handler
+    : handle-pwm ( -- )
+      pwm-in-wrap s>d counter 2+!
+      pwm-in-index bit clear-pwm-int
+      clear-pwm-pending
+    ;
+
+Here we set up and run our test:
+
+    \ Run our test
+    : run-test ( -- )
+
+This is basic pin setup:
+
+      pwm-out-pin pull-up-pin
+      pwm-out-pin fast-pin
+      pwm-out-pin pwm-pin
+      pwm-in-pin pull-up-pin
+      pwm-in-pin fast-pin
+      pwm-in-pin pwm-pin
+
+Here we set up the vector for the PWM interrupt:
+
+      ['] handle-pwm pwm-vector!
+
+Here we disable PWM slices 3 and 4, and disable interrupts for PWM slice 4:
+
+      pwm-out-index bit pwm-in-index bit or disable-pwm
+      pwm-in-index bit disable-pwm-int
+
+Here we initialize our counter, and the counters for both PWM slices 3 and 4:
+
+      0. counter 2!
+      0 pwm-out-index pwm-counter!
+      0 pwm-in-index pwm-counter!
+
+Here we initialize the "top" values at which each PWM slice wraps; we also initialize the pin A compare value for PWM slice 3 (we have no need to do so for pin B of PWM slice 4 as inputs ignore their compare values):
+
+      pwm-out-wrap pwm-out-index pwm-top!
+      pwm-in-wrap pwm-in-index pwm-top!
+      pwm-out-compare pwm-out-index pwm-counter-compare-a!
+
+Here we set PWM slice 3 to have a free-running counter, incrementing once for each cycle, so as to generate a continuous sequence of pulses, while we set PWM slice 4 to increment its counter once for each input rising edge:
+
+      pwm-out-index free-running-pwm
+      pwm-in-index rising-edge-pwm
+
+Here we set the clock divider for PWM slice 3 to 16, so as to have a clock of a 125 MHz / 16 = 7.8125 MHz rate, and set the clock divider for PWM slice 4 to 1, so to have a clock of 125 MHz:
+
+      0 16 pwm-out-index pwm-clock-div!
+      0 1 pwm-in-index pwm-clock-div!
+
+Here we enable PWM interrupts for PWM slice 4 and then enable PWM slices 3 and 4 simultaneously.
+
+      pwm-in-index bit enable-pwm-int
+      pwm-out-index bit pwm-in-index bit or enable-pwm
+
+Last but not least, every 500 ms we check the counter incremented by the PWM interrupt handler and display its value until the user presses a key:
+
+      begin key? not while
+        cr counter 2@ d.
+        500 ms
+      repeat
+      key drop
+    ;
 
 # Hardware Timer
 
