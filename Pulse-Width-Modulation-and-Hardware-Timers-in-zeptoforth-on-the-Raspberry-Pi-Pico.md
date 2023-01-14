@@ -121,4 +121,151 @@ Last but not least, every 500 ms we check the counter incremented by the PWM int
 
 # Hardware Timer
 
-**More to come here**
+Note: below all words referenced when not otherwise obvious should be assumed to be in the `timer` module.
+
+Technically speaking, the RP2040 has a total of *ten* hardware counters, one being the hardware timer peripheral's counter, one being the ARM Cortex-M0+ core's SysTick, and eight being the counters for each PWM slice. However, here we will be focused on the hardware timer peripheral. The hardware timer peripheral has one 64-bit counter that operates, by default, at a 1 MHz rate. It requires the watchdog timer to be operative, as it shares its functionality with it; this is operative from bootup in zeptoforth. As the 64-bit counter can represent a time at a 1 MHz resolution for thousands of years, it can be practically treated as monotonic, even though functionality does exist to change the time with `us-counter!`, or to pause and un-pause it with `pause-us` and `unpause-us` respectively, if one so desires (note that this is recommended in most applications). The 64-bit counter can be read with `us-counter`; note that even though multicore/interrupt-unsafe means of reading the hardware timer peripheral's counter which use latching to get more accurate times are provided by the RP2040, `us-counter` does not make use of these, and rather checks to ensure that for two LSB reads, with an MSB read in between, the time has not changed, and hence the time can be treated as accurate, providing no sets to the time with `us-counter!`.
+
+The hardware timer peripheral has four "alarms" that can be set with `set-alarm` which trigger interrupts when the hardware timer's counter lower 32 bits reaches the 32-bit value set for the alarms. These alarms are on a one-time basis; for each time they are triggered, the user must reset them manually if they wish to have them trigger in the future. Note, however, that the user must clear the interrupt state for the alarm in question with `clear-alarm-int` within the interrupt handler for the alarm or else the alarm will trigger indefinitely. Additionally, set alarms can be disarmed with `clear-alarm`.
+
+There are also blocking waits for 64-bit time values and intervals, enabled by using `delay-until-us` and `delay-us` respectively. Note that these do not relinquish control to other tasks, but unless interrupts are disabled may be preempted. They are only recommended for short, high resolution delays, and in this application it may be permissible to disable interrupts during the delay to prevent preemption.
+
+## Examples
+
+### A combined hardware timer and PWM shaded LED example
+
+Here we import the `pwm` and `timer` modules and set up some control variables:
+
+    pwm import
+    timer import
+    
+    \ The blinker maximum input shade
+    variable shade-max-input-shade
+    
+    \ The blinker maximum shade
+    variable shade-max-shade
+    
+    \ The blinker shading
+    variable shade-shade
+    
+    \ The blinker shade step delay in 100 us increments
+    variable shade-step-delay
+    
+    \ The blinker multiplier
+    2variable shade-multiply
+    
+    \ The blinker pre-multiplier
+    2variable shade-premultiply
+    
+    \ Shade increment
+    variable shade-increment
+    
+    \ Shade level
+    variable shade-level
+    
+    \ Maximum shade level
+    variable max-shade-level
+    
+    \ Alarm interval
+    variable alarm-interval
+
+Here we select the PWM slice we are to use; as we are controlling GPIO pin 25, as we are controlling the Raspberry Pi Pico's onboard LED, we need to use PWM slice 4:
+
+    \ PWM slice
+    4 constant pwm-slice
+
+The following word, along with the control variables `shade-max-input-shade`, `shade-premultiply`, and `shade-multiply`, defines the relationship between the linear shading input value and the actual duty cycle of the LED:
+
+    \ The blinker shade conversion routine
+    : convert-shade ( i -- shade )
+      s>f shade-max-input-shade @ s>f f/ pi f* cos dnegate 1,0 d+ 2,0 f/
+      shade-premultiply 2@ f* expm1 shade-premultiply 2@ expm1 f/
+      shade-multiply 2@ f* f>s
+    ;    
+
+Here is our alarm 0 interrupt handler:
+
+    \ Alarm handler
+    defer handle-alarm
+    :noname ( -- )
+
+First thing we do in it is clear the alarm 0 interrupt state.
+
+      0 clear-alarm-int
+
+We execute the rest of the alarm 0 interrupt handler in a software exception handler because, if the control variables are misconfigured, `pwm-counter-compare-b!` may raise an exception, and uncaught software exceptions within interrupt handler will result in a system crash.
+
+      [:
+
+Here we increment or decrement `shade-level`, alternating direction when `shade-level` reaches 0 or `shade-max-input-shade`:
+
+        shade-level @ 0<= if
+          shade-increment @ abs shade-increment !
+        else
+          shade-level @ shade-max-input-shade @ >= if
+            shade-increment @ abs negate shade-increment !
+          then
+        then
+        shade-increment @ shade-level +!
+
+Here we convert `shade-level` into a duty cycle value from 0 to `max-shade-level`, i.e. a duty cycle of 100%, with `convert-shade` and set the PWM slice compare value for pin B for PWM slice 4 to this value:
+
+        shade-level @ convert-shade pwm-slice pwm-counter-compare-b!
+
+Here we actually catch any exceptions and execute them, to display a message, without causing any unnecessary problems:
+
+      ;] try ?execute
+
+Here we reset alarm 0 for `handle-alarm` at `us-counter-lsb` plus `alarm-interval`:
+
+      us-counter-lsb alarm-interval @ +  ['] handle-alarm 0 set-alarm
+    ; ' handle-alarm defer!
+
+Here we run our LED shader:
+
+    \ Shade an LED
+    : run-shade-led ( -- )
+
+Here we disable PWM slice 4:
+
+      pwm-slice bit disable-pwm
+
+Here we initialize the control variables used by the LED shader; note in particular that we are setting the interval for alarm 0 to 2500 microseconds:
+
+      125 shade-max-input-shade !
+      125,0 shade-multiply 2!
+      15,0 shade-premultiply 2!
+      2500 alarm-interval !
+      0 shade-level !
+      1 shade-increment !
+
+Here we calculate `max-shade-value` based on `shade-max-input-shade` converted by `convert-shade` to define the high end of the range of the duty cycle, i.e. a PWM top value of `max-shade-level` will equal a duty cycle of 100%.
+
+      shade-max-input-shade @ convert-shade max-shade-level !
+
+Here we set the GPIO pin 25, i.e. the Raspberry Pi Pico's onboard LED, to be an PWM pin:
+
+      25 pwm-pin
+
+Here we initialize the counter value for PWM slice 4 to 0 and the top value for PWM slice 4 to `max-shade-level`:
+
+      0 pwm-slice pwm-counter!
+      max-shade-level @ pwm-slice pwm-top!
+
+Here we initialize the clock divider of PWM slice 4 to 255, i.e. that it would have a clock of about 490 kHz:
+
+      0 255 pwm-slice pwm-clock-div!
+
+Here we configure PWM slice 4 to use phase-correct modulation:
+
+      true pwm-slice pwm-phase-correct!
+
+Here we enable PWM slice 4:
+
+      pwm-slice bit enable-pwm
+
+Here we set alarm 0 for `handle-alarm` to the lower 32 bits of the hardware timer's counter plus the alarm interval of 2500 microseconds.
+
+      us-counter-lsb alarm-interval @ + ['] handle-alarm 0 set-alarm
+    ;
+
+In all, this produces a shaded blinky which (quickly) fades the LED on the Raspberry Pi Pico on and off rather than merely turning on and off. Of course, the LED does turn on and off, but it turns on and off so fast that to the human eye it appears to vary in intensity.
