@@ -131,6 +131,44 @@ There are also blocking waits for 64-bit time values and intervals, enabled by u
 
 ## Examples
 
+### Simple uses of `delay-us` and `delay-until-us`
+
+Here we have two simple use cases for `delay-us` and `delay-until-us`. They are just to illustrate their use, and are not recommended practical usages, because of the combination of the very long delays (500 ms) combined with the blocking nature of `delay-us` and `delay-us`.
+
+Here we import the `timer` module:
+
+    timer import
+
+Here we define our delay duration, 500,000 microseconds. This is not a practical duration for blocking waits but rather to provide a user-visible delay time:
+    
+    \ Delay duration
+    500000. 2constant delay-interval
+
+Here we define `display-asterisks`, which displays asterisks on the console at 500,000 microsecond intervals. Note that because we are waiting from the present time, the timing of the displayed asterisks will drift over time:
+
+    \ Display 25 asterisks at intervals
+    : display-asterisks ( -- )
+      25 0 do delay-interval delay-us ." *" loop
+    ;
+
+Here we define `display-accurate-pluses`, which displays pluses on the console at 500,000 microsecond intervals. Note that because we are waiting until a time defined with the local variables `next-delay-lo` and `next-delay-hi`, which we increment by the set interval for each cycle, we get a more accurate timing that will not drift:
+
+    \ Display 25 pluses at accurate intervals
+    : display-accurate-pluses ( -- )
+      us-counter delay-interval d+ { next-delay-lo next-delay-hi }
+      25 0 do
+        next-delay-lo next-delay-hi delay-until-us ." +"
+        next-delay-lo next-delay-hi delay-interval d+ to next-delay-hi to next-delay-lo
+      loop
+    ;
+
+And here is what we get when we run the above:
+
+    display-asterisks ************************* ok
+    display-accurate-pluses +++++++++++++++++++++++++ ok
+
+In both of these cases, the characters printed on the console are roughly spaced by 500,000 microseconds, but in the latter case the timing will not drift over time.
+
 ### A combined hardware timer and PWM shaded LED example
 
 Here we import the `pwm` and `timer` modules and set up some control variables:
