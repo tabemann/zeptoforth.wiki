@@ -42,7 +42,18 @@ For some basic things one can do with zeptoforth, you can control LED's, as seen
     green toggle-led  ok
     green toggle-led  ok
 
-This first turns the green LED on, then turns it off, then toggles it on, then toggles it off.
+This first turns the green LED on, then turns it off, then toggles it on, then toggles it off. Note that on some boards such as the STM32F411 "Black Pill" there is no *green* LED, so one can substitute `green` for, in that case, `blue`, or simply specify `0` in the place of `green` to use the first LED on the board regardless of color.
+
+For a "blinky", i.e. a program to blink an LED on and off, one can use the following:
+
+    led import  ok
+    : blinky ( -- )  ok
+      begin key? not while green toggle-led 500 ms repeat  ok
+      key drop  ok
+    ;  ok
+    blinky  ok
+
+`blinky`, when executed, blinks the green LED on and off, at 500 millisecond intervals, until the user enters a key (note that if the user is using zeptocom.js or e4thcom keys will not be transmitted until the user hits enter; of course, enter by itself will work here).
 
 There is also a simplified GPIO pin module, `pin`, which enables inputting and outputting digital signals over GPIO pins without having to manually manipulate peripheral registers. Take the following example on the Raspberry Pi Pico where a wire is strung between pins 4 and 5 (GPIO pins 2 and 3):
 
