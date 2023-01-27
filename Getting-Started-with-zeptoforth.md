@@ -34,7 +34,7 @@ Note that one notable pitfall using zeptoforth compared to some other Forths suc
 
 # Basic Peripherals
 
-For some basic things one can do with zeptoforth, you can control LED's (except on the STM32F746 DISCOVERY), as seen with the following:
+For some basic things one can do with zeptoforth, you can control LED's, as seen with the following:
 
     led import  ok
     on green led!  ok
@@ -42,9 +42,9 @@ For some basic things one can do with zeptoforth, you can control LED's (except 
     green toggle-led  ok
     green toggle-led  ok
 
-This first turns the green LED on, then turns it off, then toggles it on, then toggles it off. Note that the `led` module was revamped in release 0.34.0; the above is not compatible with older versions of the `led` module. All examples using the `led` module in this guide assume release 0.34.0 or higher and a board other than the STM32F746 DISCOVERY.
+This first turns the green LED on, then turns it off, then toggles it on, then toggles it off.
 
-As of release 0.34.0 there is also a simplified GPIO pin module, `pin`, which enables inputting and outputting digital signals over GPIO pins without having to manually manipulate peripheral registers. Take the following example on the Raspberry Pi Pico where a wire is strung between pins 4 and 5 (GPIO pins 2 and 3):
+There is also a simplified GPIO pin module, `pin`, which enables inputting and outputting digital signals over GPIO pins without having to manually manipulate peripheral registers. Take the following example on the Raspberry Pi Pico where a wire is strung between pins 4 and 5 (GPIO pins 2 and 3):
 
     pin import  ok
     2 output-pin  ok
