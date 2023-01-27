@@ -9,7 +9,7 @@ Unless performance is at a premium, I would recommend installing it on your Rasp
 Then, [build/install zeptoforth and bring up the zeptoforth console](https://github.com/tabemann/zeptoforth/wiki/Installing-and-Building-zeptoforth-and-Using-the-zeptoforth-Console) on said hardware. Once you have a terminal session with the console up, you should see the following or something similar (it will vary based on what platform you are using, which version of zeptoforth you are using, and when zeptoforth's kernel was compiled):
 
     Welcome to zeptoforth
-    Built for rp2040, version 0.33.1, on Fri May 6 07:24:51 PM CDT 2022
+    Built for rp2040, version 0.59.3, on Sun Jan 22 06:15:14 PM CST 2023
     zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
      ok
 
@@ -118,7 +118,7 @@ To write code that is written to flash, use `compile-to-flash`, as in the follow
     : foo ." bar" ;  ok
     reboot 
     Welcome to zeptoforth
-    Built for rp2040, version 0.33.1, on Fri May 6 07:24:51 PM CDT 2022
+    Built for rp2040, version 0.59.3, on Sun Jan 22 06:15:14 PM CST 2023
     zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
      ok
     foo bar ok
@@ -129,7 +129,7 @@ To restore zeptoforth to its built image state after having compiled to flash (f
 
     restore-state 
     Welcome to zeptoforth
-    Built for rp2040, version 0.33.1, on Fri May 6 07:24:51 PM CDT 2022
+    Built for rp2040, version 0.59.3, on Sun Jan 22 06:15:14 PM CST 2023
     zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
      ok
 
@@ -137,7 +137,7 @@ To wipe out all compiled code aside from the kernel issue the following:
 
     erase-all 
     Welcome to zeptoforth
-    Built for rp2040, version 0.33.1, on Fri May 6 07:24:51 PM CDT 2022
+    Built for rp2040, version 0.59.3, on Sun Jan 22 06:15:14 PM CST 2023
     zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
      ok
 
@@ -368,7 +368,7 @@ However, if `turnkey` operation is specifically desired, a better approach is to
     : turnkey begin counter @ . 1000 ms 1 counter +! key? until ;  ok
     reboot 0 1 2 3 4 5 6 7 8 9 10 
     Welcome to zeptoforth
-    Built for rp2040, version 0.52.3, on Sat Dec 24 02:51:02 PM CST 2022
+    Built for rp2040, version 0.59.3, on Sun Jan 22 06:15:14 PM CST 2023
     zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
      ok
 
