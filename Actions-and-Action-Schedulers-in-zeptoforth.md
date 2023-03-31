@@ -197,9 +197,9 @@ Here we have a counter storing how many particles are ready to be displayed.
       my-sprite-buf my-sprite-width my-sprite-height
       <bitmap> my-sprite init-object
       my-sprite clear-bitmap
-      $FF 1 2 0 1 my-sprite set-rect-const
-      $FF 0 4 1 2 my-sprite set-rect-const
-      $FF 1 2 3 1 my-sprite set-rect-const
+      $FF 1 2 0 1 op-set my-sprite draw-rect-const
+      $FF 0 4 1 2 op-set my-sprite draw-rect-const
+      $FF 1 2 3 1 op-set my-sprite draw-rect-const
     ;
 
 Here we initialize our SSD1306-based display, on GPIO pins 14 and 15 of I2C peripheral 1 of our RP2040, and our sprite bitmap.
@@ -222,7 +222,7 @@ Here we do the bulk of initialization, including calling `init-display` and `ini
     : draw-particle ( -- )
       0 current-data particle-x 2@ nip my-sprite-width
       0 current-data particle-y 2@ nip my-sprite-height
-      my-sprite my-ssd1306 xor-rect
+      op-xor my-sprite my-ssd1306 draw-rect
     ;
 
 Here we draw the sprite for a particle to the SSD1306-based display's framebuffer in XOR mode.
