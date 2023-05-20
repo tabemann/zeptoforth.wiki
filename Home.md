@@ -33,13 +33,14 @@ zeptoforth includes the following features:
 * User-reconfigurable processor exception vector support
 * Interrupt-driven serial IO
 * Rebooting via control-C on the console
+* Optional USB CDC console support (on RP2040-based platforms)
 * GPIO support (including EXTI support on STM32 microcontrollers)
 * General UART support (in addition to serial console support)
 * One-shot ADC support
 * SPI (both master and slave) support
-* I2C (both master and slave) support (on the Raspberry Pi Pico)
-* PWM support (on the Raspberry Pi Pico)
-* Hardware timer support (on the Raspberry Pi Pico)
+* I2C (both master and slave) support (on RP2040-based platforms)
+* PWM support (on RP2040-based platforms)
+* Hardware timer support (on RP2040-based platforms)
 * Maps, including counted string and integer-keyed maps
 * Heap allocators
 * Memory pool allocators
@@ -53,11 +54,11 @@ zeptoforth includes the following features:
 * Support for code loading from files in FAT32 filesystems
 * User-level FAT32 tools
 * Best-effort fault recovery
-* Quad SPI flash storage support (on the STM32F746 DISCOVERY board and the Raspberry Pi Pico)
-* A block editor (on the STM32F746 DISCOVERY board and the Raspberry Pi Pico)
+* Quad SPI flash storage support (on the STM32F746 DISCOVERY board and RP2040-based platforms)
+* A block editor (on the STM32F746 DISCOVERY board and RP2040-based platforms)
 * Random number generator support (except on the STM32F411 "Black Pill" and STM32F411 Nucleo 64 boards)
 * Pseudorandom number generator support (using the TinyMT32 PRNG)
-* Programmable input/output support (on the Raspberry Pi Pico)
+* Programmable input/output support (on RP2040-based platforms)
 * Optional swdcom support
 * Optional task monitor
 
@@ -72,11 +73,15 @@ There is also support for loadable extras not included in any builds:
 
 It currently supports the following boards:
 
-* Raspberry Pi Pico (but should work—but is not tested as of yet—on other RP2040-based boards using compatible Winbond Quad SPI flash, aside from some things such as the included LED driver not working)
+* Raspberry Pi Pico
+* Seeed XIAO RP2040
+* Seeed WIO RP2040
 * STM32F407 DISCOVERY
 * STM32L476 DISCOVERY
 * STM32F746 DISCOVERY
 * STM32F411 "Black Pill"
+
+Other RP2040-based platforms will most likely work provided they use 25Q-based Quad SPI flash; note, however, that it is likely that their onboard LED's likely will not work out of the box, because this tends to vary between platforms.
 
 It is highly recommended to acquire a Raspberry Pi Pico if one wants to try zeptoforth out, as these are inexpensive and, in this day and age of the Great Chip Shortage, still easy to acquire, whereas the other boards listed above may be difficult to impossible to acquire today.
 
