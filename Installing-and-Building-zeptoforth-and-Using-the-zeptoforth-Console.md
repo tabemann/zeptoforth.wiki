@@ -8,7 +8,7 @@ To load the zeptoforth image (whether just the kernel or an image including prec
 
 Note the address referred to above. This will also reboot the board.
 
-To load the zeptoforth image (whether just the kernel or an image including precompiled Forth code) onto a Raspberry Pi Pico board, hold down the BOOTSEL button while connecting the Raspberry Pi Pico to one's computer via USB. This will result in a USB Mass Storage device appearing in one's `/dev` directory, and if supported by one's system, automatically mounted. Then one can copy the appropriate UF2 file to the USB Mass Storage device, which will automatically cause it to be loaded into flash and then executed.
+To load the zeptoforth image (whether just the kernel or an image including precompiled Forth code) onto an RP2040-based board, hold down the BOOTSEL button while connecting the board to one's computer via USB. This will result in a USB Mass Storage device appearing in one's `/dev` directory, and if supported by one's system, automatically mounted. Then one can copy the appropriate UF2 file to the USB Mass Storage device, which will automatically cause it to be loaded into flash and then executed.
 
 Prebuilt binaries are in `bin/<version>/<platform>/`.
 
@@ -20,8 +20,9 @@ Prebuilt binaries are in `bin/<version>/<platform>/`.
 
 where \<type> is one of:
 
-* `full` (full functionality compiled in except for swdcom support with a cornerstone to enable resetting functionality back to "factory" settings)
-* `full_swdcom` (full functionality compiled in including swdcom support with a cornerstone to enable resetting functionality back to "factory" settings)
+* `full` (full functionality compiled in except for USB or swdcom support with a cornerstone* to enable resetting functionality back to "factory" settings)
+* `full_usb` (full functionaly compiled in including USB CDC console support with a cornerstone* to enable resetting functionality back to "factory" settings)
+* `full_swdcom` (full functionality compiled in including swdcom support with a cornerstone* to enable resetting functionality back to "factory" settings)
 * `mini` (i.e. without fixed number, allocator, scheduler, or disassembler support, without swdcom support)
 * `mini_swdcom` (i.e. without fixed number, allocator, scheduler, or disassembler support, including swdcom support)
 
@@ -33,7 +34,9 @@ and where \<platform> is one of
 * `stm32f411`
 * `rp2040`
 
-Note that for the `rp2040` platform, to load code with the bootloader onto the Raspberry Pi Pico one needs a `.uf2` file rather than a `.bin` file, unlike the other platforms, which will be located in the same location. Note that these files contain a boot block with a CRC32 checksum. Also note that from release 0.35.0 on the `rp2040` platform does not have the `full_swdcom` or `mini_swdcom` builds as swdcom does not properly function on this platform.
+Note that for the `rp2040` platform, to load code with the bootloader onto a RP2040-based board one needs a `.uf2` file rather than a `.bin` file, unlike the other platforms, which will be located in the same location. Note that these files contain a boot block with a CRC32 checksum. Also note that from release 0.35.0 on the `rp2040` platform does not have the `full_swdcom` or `mini_swdcom` builds as swdcom does not properly function on this platform.
+
+\* No cornerstone is present on the `stm32f411` platform because if there were one, it would exhaust all the remaining flash available. Consequently, `cornerstone` cannot be used on `stm32f411` `full` or `full_swdcom` builds.
 
 # Building zeptoforth
 
@@ -75,7 +78,7 @@ or, for the STM32F411 "Black Pill";
 
     #include src/stm32f411/forth/setup_<type>.fs
 
-or, for the Raspberry Pi Pico:
+or, for RP2040-based platforms:
 
     #include src/rp2040/forth/setup_<type>.fs
 
@@ -121,13 +124,13 @@ Note that screen and e4thcom are not suitable for using the block editor on the 
 
 To build a complete image for zeptoforth, one uses `utils/make_image.sh` or, for the Raspberry Pi Pico, `utils/make_uf2_image.sh` after using `make clean`, `make VERSION=<version>`, and `make install VERSION=<version>` to install binaries for all platforms in the `bin/<version>/<platform>` directories (which it creates if they do not exist).
 
-In the case of the Raspberry Pi Pico one must then flash one's Raspberry Pi Pico with `bin/<version>/<platform>/rp2040/zeptoforth_kernel-<version>.uf2` using the USB Mass Storage device, for which one either presses the BOOTSEL button while power cycling the Raspberry Pi Pico, or, if one already had zeptoforth installed, one enters `bootsel` at the console, after which one mounts the USB Mass Storage device.
+In the case of RP2040-based platforms one must then flash one's RP2040-based device with `bin/<version>/<platform>/rp2040/zeptoforth_kernel-<version>.uf2` using the USB Mass Storage device, for which one either presses the BOOTSEL button while power cycling the Raspberry Pi Pico, or, if one already had zeptoforth installed, one enters `bootsel` at the console, after which one mounts the USB Mass Storage device.
 
 Afterwards, one executes:
 
     utils/make_image.sh <version> <platform> <TTY device> <build>
 
-which will build `bin/<version>/<platform>/zeptoforth_<build>-<version>.bin` and the associated `.ihex` file, or for the Raspberry Pi Pico, one executes:
+which will build `bin/<version>/<platform>/zeptoforth_<build>-<version>.bin` and the associated `.ihex` file, or for RP2040-based devices, one executes:
 
     utils/make_uf2_image.sh <version> <platform> <TTY device> <build>
 
