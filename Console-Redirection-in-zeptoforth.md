@@ -88,10 +88,6 @@ begin-module fat32-test
   simple-fat32 import
   
   <simple-fat32-fs> class-size buffer: my-fs
-  <fat32-dir> class-size buffer: my-dir
-  <fat32-dir> class-size buffer: my-dir-1
-  <fat32-entry> class-size buffer: my-entry
-  <fat32-file> class-size buffer: my-file
   
   384 constant my-read-size
   my-read-size buffer: my-read-buffer
@@ -164,10 +160,6 @@ begin-module fat32-test
   simple-fat32 import
   
   <simple-fat32-fs> class-size buffer: my-fs
-  <fat32-dir> class-size buffer: my-dir
-  <fat32-dir> class-size buffer: my-dir-1
-  <fat32-entry> class-size buffer: my-entry
-  <fat32-file> class-size buffer: my-file
   
   384 constant my-read-size
   my-read-size buffer: my-read-buffer
