@@ -80,19 +80,10 @@ For an example of writing to a file (which, forgive me, is intolerably slow for 
 begin-module fat32-test
 
   oo import
-  block-dev import
-  sd import
-  spi import
-  pin import
   fat32 import
   simple-fat32 import
   
   <simple-fat32-fs> class-size buffer: my-fs
-  
-  384 constant my-read-size
-  my-read-size buffer: my-read-buffer
-  
-  16 constant small-read-size
   
   0 constant my-spi
   2 constant spi0-sck-pin
@@ -152,19 +143,10 @@ For a similar test of redirecting a file to the console input, take the followin
 begin-module fat32-test
 
   oo import
-  block-dev import
-  sd import
-  spi import
-  pin import
   fat32 import
   simple-fat32 import
   
   <simple-fat32-fs> class-size buffer: my-fs
-  
-  384 constant my-read-size
-  my-read-size buffer: my-read-buffer
-  
-  16 constant small-read-size
   
   0 constant my-spi
   2 constant spi0-sck-pin
@@ -184,13 +166,109 @@ begin-module fat32-test
 end-module
 ```
 
-When run I get the following:
+When one runs the following one gets:
 
 ```
 fat32-test::run-test 0000000100020003000400050006000700080009000A000B000C000D000E000F[...]
 ```
 
 (Also shortened for brevity's sake.)
+
+For a test involving redirecting console output to a file using a `fat32::<fat32-file>` object, take the following:
+
+```
+begin-module fat32-test
+
+  oo import
+  fat32 import
+  simple-fat32 import
+  
+  <simple-fat32-fs> class-size buffer: my-fs
+  <fat32-file> class-size buffer: my-file
+  
+  0 constant my-spi
+  2 constant spi0-sck-pin
+  3 constant spi0-tx-pin
+  4 constant spi0-rx-pin
+  5 constant cs-pin
+  
+  : run-test ( -- )
+    spi0-sck-pin spi0-tx-pin spi0-rx-pin cs-pin my-spi <simple-fat32-fs> my-fs init-object
+    false my-fs write-through!
+    s" /HEX1.TXT" [: my-file swap create-file ;] my-fs with-root-path
+    my-file [:
+      $1000 $0000 ?do i h.4 loop
+      flush-console
+    ;] with-file-output
+  ;
+  
+end-module
+```
+
+This is uneventful when the following is executed:
+
+```
+fat32-test::run-test  ok
+```
+
+To see what was written the file, I then executed the following:
+
+```
+fat32-test::my-fs fat32-tools::current-fs!  ok
+s" /HEX1.TXT" fat32-tools::dump-file 
+00000000  30 30 30 30  30 30 30 31  30 30 30 32  30 30 30 33  |0000000100020003|
+00000010  30 30 30 34  30 30 30 35  30 30 30 36  30 30 30 37  |0004000500060007|
+00000020  30 30 30 38  30 30 30 39  30 30 30 41  30 30 30 42  |00080009000A000B|
+00000030  30 30 30 43  30 30 30 44  30 30 30 45  30 30 30 46  |000C000D000E000F|
+00000040  30 30 31 30  30 30 31 31  30 30 31 32  30 30 31 33  |0010001100120013|
+[...]
+00003FB0  30 46 45 43  30 46 45 44  30 46 45 45  30 46 45 46  |0FEC0FED0FEE0FEF|
+00003FC0  30 46 46 30  30 46 46 31  30 46 46 32  30 46 46 33  |0FF00FF10FF20FF3|
+00003FD0  30 46 46 34  30 46 46 35  30 46 46 36  30 46 46 37  |0FF40FF50FF60FF7|
+00003FE0  30 46 46 38  30 46 46 39  30 46 46 41  30 46 46 42  |0FF80FF90FFA0FFB|
+00003FF0  30 46 46 43  30 46 46 44  30 46 46 45  30 46 46 46  |0FFC0FFD0FFE0FFF|
+ ok
+```
+
+(Truncated for brevity.)
+
+For a test involving redirecting console input from a file using a `fat32::<fat32-file>` object, take the following:
+
+```
+begin-module fat32-test
+
+  oo import
+  fat32 import
+  simple-fat32 import
+  
+  <simple-fat32-fs> class-size buffer: my-fs
+  <fat32-file> class-size buffer: my-file
+  
+  0 constant my-spi
+  2 constant spi0-sck-pin
+  3 constant spi0-tx-pin
+  4 constant spi0-rx-pin
+  5 constant cs-pin
+  
+  : run-test ( -- )
+    spi0-sck-pin spi0-tx-pin spi0-rx-pin cs-pin my-spi <simple-fat32-fs> my-fs init-object
+    false my-fs write-through!
+    s" /HEX1.TXT" [: my-file swap open-file ;] my-fs with-root-path
+    my-file [:
+      begin key? while key emit repeat
+    ;] with-file-input
+  ;
+  
+end-module
+```
+
+When run one gets the following:
+
+```
+fat32-test::run-test 0000000100020003000400050006000700080009000A000B000C000D000E000F[...]
+```
+
+(Truncated for brevity's sake.)
 
 To temporarily modify the error output redirection to match the current console output redirection, execute `with-output-as-error-output` in the `console` module, which takes an execution token. Unlike separately executing, say, `with-stream-error-output` or `with-file-error-output`, this both avoids excessive dictionary and return stack space usage, and avoids undesirable results -- in particular, executing `with-file-output` and `with-file-error-output` on the same file will result in undefined behavior.
 
