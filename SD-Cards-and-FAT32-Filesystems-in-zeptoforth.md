@@ -58,6 +58,17 @@ To create a file in a filesystem, one may use `create-file` in the `fat32-tools`
 
 Here `This is only a test!` is the data we are writing to the newly created file `/TEST/TEST.TXT`. Note that the created file must not already exist or otherwise an exception will be raised.
 
+To evaluate the contents of a file in the filesystem, one may use `include` (which takes the path afterwards as a token) or `included` (which takes a string address and length on the stack as an argument) in the `fat32-tools` module:
+
+    s\" cr .\" This is a test. \"" s" /TEST0.FS" create-file  ok
+    s\" include /TEST0.FS .\" This is only a test.\"" s" /TEST1.FS" create-file  ok
+    include TEST1.FS 
+    This is a test. This is only a test. ok
+    s" /TEST1.FS" included 
+    This is a test. This is only a test. ok
+
+Here we create two files containing Forth source code, `/TEST0.FS` and `/TEST1.FS`. `/TEST1.FS` loads and evaluates `/TEST0.FS` when it is evaluated before evaluating the rest of its own code. Then we load and evaluate `/TEST1.FS` twice, once with `include`, and once with `included`.
+
 To dump a file as both hex and ASCII, one may use `dump-file` in the `fat32-tools` module:
 
     s" /TEST/TEST.TXT" dump-file 
