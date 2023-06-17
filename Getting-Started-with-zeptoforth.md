@@ -285,21 +285,27 @@ Here we can see that S31.32 fixed-point numbers are expressed with `x,y` where `
 Printing strings to the console is carried out with the following words in most cases:
 
 `u.` ( u -- )
+
 Print an unsigned single-cell integer.
 
 `.` ( n -- )
+
 Print a signed single-cell integer
 
 `ud.` ( ud -- )
+
 Print an unsigned double-cell integer.
 
 `d.` ( nd -- )
+
 Print a signed double-cell integer.
 
 `f.` ( f -- )
+
 Print an S31.32 fixed-point value. Note that the decimal point is `,`.
 
 `f.n` ( f places -- )
+
 Format an S31.32 fixed-point value in a buffer *truncated* (not rounded) to a given number of places past the decimal. Note that the decimal point is `,`.
 
 All these words use the current `base` value for determining the base of their printed output.
@@ -307,34 +313,38 @@ All these words use the current `base` value for determining the base of their p
 Another thing to consider is formatting numbers as strings. There are the `<#`, `#`, `#s`, `hold`, `#>` words traditionally used by Forth, which I will not discuss here. zeptoforth, however, also provides the following words:
 
 `format-unsigned` ( c-addr u -- c-addr bytes )
+
 Format an unsigned single-cell integer in a buffer.
 
 `format-integer` ( c-addr n -- c-addr bytes )
+
 Format a signed single-cell integer in a buffer.
 
 `format-double-unsigned` ( c-addr ud -- c-addr bytes )
+
 Format an unsigned double-cell integer in a buffer.
 
 `format-double` ( c-addr nd -- c-addr bytes )
+
 Format a signed double-cell integer in a buffer.
 
 `format-fixed` ( c-addr f -- c-addr bytes )
+
 Format an S31.32 fixed-point value in a buffer. Note that the decimal point is `,`.
 
 `format-fixed-truncate` ( c-addr f places -- c-addr bytes )
+
 Format an S31.32 fixed-point value in a buffer *truncated* (not rounded) to a given number of places past the decimal. Note that the decimal point is `,`.
 
 Note that for convenience's sake, these words return the buffer address passed in and the total number of bytes the value is formatted as, so the output can be used immediately as a string. These words use the current base when formatting numbers. Also note that they assume that the buffer contains enough space available for any possible number that may be formatted with it. (E.g. with using `format-double-unsigned` with a `base` of 2 one must have 64 bytes of space available in the buffer.)
 
 There are also the following words for parsing numbers from strings:
 
-`parse-unsigned`
-( c-addr bytes -- u success? )
+`parse-unsigned` ( c-addr bytes -- u success? )
 
 Parse the contents of a string as an unsigned integer.
 
-`parse-integer`
-( c-addr bytes -- n success? )
+`parse-integer` ( c-addr bytes -- n success? )
 
 Parse the contents of a string as a signed integer.
 
