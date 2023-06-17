@@ -265,7 +265,9 @@ To dump memory as bytes (organized into four-byte groups) along with ASCII, use 
     20002A50  74 6F 66 6F  72 74 68 20  63 6F 6D 65  73 20 77 69  |toforth comes wi|
      ok
 
-# Math
+# Numbers
+
+zeptoforth supports parsing numbers with a variety of `base` values (from 2 to 16), which may be set with `binary` (for base 2), `octal` (for base 8), `decimal` (for base 10, the default), and `hex` (for base 16). Each task has its own `base` value. Note that `base` affects both numeric parsing and numeric formatting. Additionally, aside from the value of `base`, and base of a single number may be set with the prefixes `%` (for base 2), `/` (for base 8), `#` (for base 10), and `$` (for base 16), without changing the value of `base`.
 
 It should be noted that zeptoforth has no native support for floating-point math, as not all the supported platforms, i.e. the Raspberry Pi Pico, have floating-point support, and of those that do, the Cortex-M4-based boards, i.e. the STM32F407 and STM32L476 DISCOVERY boards, only have hardware for supporting single-precision floating-point math. However, S31.32 fixed-point math using double cells is supported by zeptoforth. Take the following examples:
 
@@ -279,6 +281,66 @@ It should be noted that zeptoforth has no native support for floating-point math
     1,5 2,0 f* f. 3,0  ok
 
 Here we can see that S31.32 fixed-point numbers are expressed with `x,y` where `,` is the decimal point; this is because `x.y` is already traditionally used in Forth for expressing non-fixed-point double cell numbers. Also it can be seen that `d+` is used for not just double-cell addition but also S31.32 fixed-point addition because the two are equivalent; the same is true of `d-` and subtraction. On the other hand, though, there are dedicated `f*` and `f/` words for S31.32 fixed-point multiplication and division, because fixed-point multiplication and division are not interchangeable with non-fixed-point double-cell multiplication and division.
+
+Printing strings to the console is carried out with the following words in most cases:
+
+`u.` ( u -- )
+Print an unsigned single-cell integer.
+
+`.` ( n -- )
+Print a signed single-cell integer
+
+`ud.` ( ud -- )
+Print an unsigned double-cell integer.
+
+`d.` ( nd -- )
+Print a signed double-cell integer.
+
+`f.` ( f -- )
+Print an S31.32 fixed-point value. Note that the decimal point is `,`.
+
+`f.n` ( f places -- )
+Format an S31.32 fixed-point value in a buffer *truncated* (not rounded) to a given number of places past the decimal. Note that the decimal point is `,`.
+
+All these words use the current `base` value for determining the base of their printed output.
+
+Another thing to consider is formatting numbers as strings. There are the `<#`, `#`, `#s`, `hold`, `#>` words traditionally used by Forth, which I will not discuss here. zeptoforth, however, also provides the following words:
+
+`format-unsigned` ( c-addr u -- c-addr bytes )
+Format an unsigned single-cell integer in a buffer.
+
+`format-integer` ( c-addr n -- c-addr bytes )
+Format a signed single-cell integer in a buffer.
+
+`format-double-unsigned` ( c-addr ud -- c-addr bytes )
+Format an unsigned double-cell integer in a buffer.
+
+`format-double` ( c-addr nd -- c-addr bytes )
+Format a signed double-cell integer in a buffer.
+
+`format-fixed` ( c-addr f -- c-addr bytes )
+Format an S31.32 fixed-point value in a buffer. Note that the decimal point is `,`.
+
+`format-fixed-truncate` ( c-addr f places -- c-addr bytes )
+Format an S31.32 fixed-point value in a buffer *truncated* (not rounded) to a given number of places past the decimal. Note that the decimal point is `,`.
+
+Note that for convenience's sake, these words return the buffer address passed in and the total number of bytes the value is formatted as, so the output can be used immediately as a string. These words use the current base when formatting numbers. Also note that they assume that the buffer contains enough space available for any possible number that may be formatted with it. (E.g. with using `format-double-unsigned` with a `base` of 2 one must have 64 bytes of space available in the buffer.)
+
+There are also the following words for parsing numbers from strings:
+
+`parse-unsigned`
+( c-addr bytes -- u success? )
+
+Parse the contents of a string as an unsigned integer.
+
+`parse-integer`
+( c-addr bytes -- n success? )
+
+Parse the contents of a string as a signed integer.
+
+Both of these words return the parsed value and whether parsing was successful; if parsing was not successful, the parsed value is to be discarded.
+
+Sadly, there are currently no such functions for parsing double-cell or fixed-point values (these exist internally but are not specifically exposed to the user).
 
 # Structures
 
