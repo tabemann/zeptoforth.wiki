@@ -73,16 +73,18 @@ There is also support for loadable extras not included in any builds:
 
 It currently supports the following boards:
 
-* Raspberry Pi Pico
-* Seeed XIAO RP2040
-* Seeed WIO RP2040
+* Raspberry Pi Pico and other RP2040-based boards using 25Q-based Quad SPI flash
 * STM32F407 DISCOVERY
 * STM32L476 DISCOVERY
 * STM32F746 DISCOVERY
 * STM32F411 "Black Pill"
 
-Other RP2040-based platforms will most likely work provided they use 25Q-based Quad SPI flash; note, however, that it is likely that their onboard LED's likely will not work out of the box, because this tends to vary between platforms.
+Note that the `led` module likely will not work on RP2040-based boards other than the Raspberry Pi Pico by default. By creating a constant `platform-xiao` on the SeeedStudio XIAO RP2040 or `platform-wio` on the SeeedStudio WIO RP2040 set to `true`, the `led` module can be used on these boards. For other RP2040 boards, using the `pin` module to manually control GPIO's for LED's may be necessary, but on the Raspberry Pi Pico W more elaborate means requiring the use of the CYW43439 firmware and driver is necessary to control the LED.
 
 It is highly recommended to acquire a Raspberry Pi Pico if one wants to try zeptoforth out, as these are inexpensive and, in this day and age of the Great Chip Shortage, still easy to acquire, whereas the other boards listed above may be difficult to impossible to acquire today.
 
 Feel free to recommend ports to other ARM Cortex-M-based hardware; mailing the developer an example of the hardware will help to bring about such a port. Writing your own port is also welcome, but a hardware example is needed for binaries to be included in official builds as building zeptoforth is reliant upon having the physical hardware for a given platform on hand.
+
+# Gotchas
+
+Some important gotchas include that `variable`s and `value`s compiled to flash and `user`s (which are always compiled to flash) must not be accessed (even though references to them can be compiled into code) without rebooting beforehand. This because the addresses in RAM which they reference either are uninitialized or are taken up by other things before rebooting, so they will contain either garbage data, in the very least, and writing to them will likely corrupt data already present.
