@@ -32,9 +32,10 @@ and where \<platform> is one of
 * `stm32f746`
 * `stm32l476`
 * `stm32f411`
-* `rp2040`
+* `rp2040` (allocates 1024 KB of flash to code and 1024 KB of flash to blocks)
+* `rp2040_big` (allocates 1536 KB of flash to code an 512 KB of flash to blocks, highly recommend if one is to use zeptoIP)
 
-Note that for the `rp2040` platform, to load code with the bootloader onto a RP2040-based board one needs a `.uf2` file rather than a `.bin` file, unlike the other platforms, which will be located in the same location. Note that these files contain a boot block with a CRC32 checksum. Also note that from release 0.35.0 on the `rp2040` platform does not have the `full_swdcom` or `mini_swdcom` builds as swdcom does not properly function on this platform.
+Note that for the `rp2040` and `rp2040_big` platforms, to load code with the bootloader onto a RP2040-based board one needs a `.uf2` file rather than a `.bin` file, unlike the other platforms, which will be located in the same location. Note that these files contain a boot block with a CRC32 checksum. Note that the `rp2040` and `rp2040_big` platforms do not have the `full_swdcom` or `mini_swdcom` builds as swdcom does not properly function on this platform.
 
 \* No cornerstone is present on the `stm32f411` platform because if there were one, it would exhaust all the remaining flash available. Consequently, `cornerstone` cannot be used on `stm32f411` `full` or `full_swdcom` builds.
 
@@ -82,6 +83,10 @@ or, for RP2040-based platforms:
 
     #include src/rp2040/forth/setup_<type>.fs
 
+or:
+
+    #include src/rp2040_big/forth/setup_<type>.fs
+
 where \<type> is one of the types given above, with the meanings given above.
 
 This will load a complete zeptoforth installation onto the MCU. This code is that is included in the `zeptoforth_<type>-<version>.bin` images along with the kernel itself, and is unneeded (and indeed will not work) if one has installed a non-`kernel` build already. The last thing that is included for full builds is a "cornerstone" named `restore-state` which, when executed, as follows:
@@ -124,7 +129,7 @@ Note that screen and e4thcom are not suitable for using the block editor on the 
 
 To build a complete image for zeptoforth, one uses `utils/make_image.sh` or, for the Raspberry Pi Pico, `utils/make_uf2_image.sh` after using `make clean`, `make VERSION=<version>`, and `make install VERSION=<version>` to install binaries for all platforms in the `bin/<version>/<platform>` directories (which it creates if they do not exist).
 
-In the case of RP2040-based platforms one must then flash one's RP2040-based device with `bin/<version>/<platform>/rp2040/zeptoforth_kernel-<version>.uf2` using the USB Mass Storage device, for which one either presses the BOOTSEL button while power cycling the Raspberry Pi Pico, or, if one already had zeptoforth installed, one enters `bootsel` at the console, after which one mounts the USB Mass Storage device.
+In the case of RP2040-based platforms one must then flash one's RP2040-based device with `bin/<version>/<platform>/rp2040/zeptoforth_kernel-<version>.uf2` or `bin/<version>/<platform>/rp2040_big/zeptoforth_kernel-<version>.uf2` using the USB Mass Storage device, for which one either presses the BOOTSEL button while power cycling the Raspberry Pi Pico, or, if one already had zeptoforth installed, one enters `bootsel` at the console, after which one mounts the USB Mass Storage device.
 
 Afterwards, one executes:
 
