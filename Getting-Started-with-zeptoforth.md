@@ -1,15 +1,15 @@
 # Introduction
 
-First, obtain a supported piece of hardware, if you do not have one already. For the purposes of trying out zeptoforth, if you do not already have supported hardware, I would highly suggest getting a Raspberry Pi Pico — they are quite inexpensive, and compared to the other supported hardware they are easy to obtain at the present. Note that you will need to solder header pins onto a Raspberry Pi Pico, unless you find someone who is selling Raspberry Pi Picos with pre-soldered pins, which will inevitably be at a premium cost-wise.
+First, obtain a supported piece of hardware, if you do not have one already. For the purposes of trying out zeptoforth, if you do not already have supported hardware, I would highly suggest getting a Raspberry Pi Pico or Raspberry Pi Pico W — they are quite inexpensive, and compared to the other supported hardware they are easy to obtain at the present. Note that you will need to solder header pins onto a Raspberry Pi Pico or Raspberry Pi Pico W, unless you buy their counter parts with pre-soldered pins, the Raspberry Pi Pico H and the Raspberry Pi Pico WH, which are at a premium. The largest difference between the Raspberry Pi Pico and the Raspberry Pi Pico W are that the latter has a CYW43439 WiFi (and, not currently supported, Bluetooth) chip while the former does not; this can be controlled through the [CYW43439 firmware](https://github.com/tabemann/cyw43-firmware), and the CYW43439 driver and zeptoIP (which are [here](https://github.com/tabemann/zeptoforth/tree/devel/extra/rp2040)).
 
-If a you already have more than one kind of supported hardware, there are trade-offs — the Raspberry Pi Pico supports multiprocessing, unlike the other supported hardware, but has poorer performance due to having Cortex-M0+ cores rather than a Cortex-M4 or Cortex-M7 core. This is due in part to the Raspberry Pi Picos use of external Quad SPI flash combined with a limited-size (16K) XIP flash cache. Also, the Cortex-M0+ core used by the Raspberry Pi Pico is slower clock-for-clock than the more advanced Cortex-M4 or Cortex-M7 cores used by the STM32 platforms that are supported.
+If a you already have more than one kind of supported hardware, there are trade-offs — RP2040-based boards such as the Raspberry Pi Pico and the Raspberry Pi Pico W supports multiprocessing, unlike the other supported hardware, but has poorer performance due to having Cortex-M0+ cores rather than a Cortex-M4 or Cortex-M7 core. This is due in part to the RP2040's use of external Quad SPI flash combined with a limited-size (16K) XIP flash cache. Also, the RP2040 is a Cortex-M0+ core that is slower clock-for-clock than the more advanced Cortex-M4 or Cortex-M7 cores used by the STM32 platforms that are supported.
 
-Unless performance is at a premium, I would recommend installing it on your Raspberry Pi Pico even if you have other supported hardware. This is because if you manage to burn out the flash on it from extensive re-flashing (I actually accomplished this dubious achievement) you will be able to obtain another Raspberry Pi Pico to replace it. If you do so on an STM32F407, STM32L476, and STM32F746 DISCOVERY board, it is highly unlikely that you will be able to obtain another one until the Great Chip Shortage passes. One may have a chance of purchasing an STM32F411 "Black Pill", but even these are not quite as readily available as Raspberry Pi Picos.
+Note that support for the Raspberry Pi Pico and the Raspberry Pi Pico W is more complete than for other boards, while at the same time these boards are less expensive than the other supported boards, so it is suggested you get these. (It works on other RP2040 boards, but the `led` module only works "out of the box" on the Raspberry Pi Pico ─ even though zeptoforth can be configured such that it works on the SeeedStudio Wio RP2040 and XIAO RP2040. It specifically does not work on the Raspberry Pi Pico W, because the LED on it is not controlled directly by the RP2040 but rather is controlled by the CYW43439 WiFi chip, so to control its LED one must CYW43439 firmware and driver and use those to control the LED.)
 
 Then, [build/install zeptoforth and bring up the zeptoforth console](https://github.com/tabemann/zeptoforth/wiki/Installing-and-Building-zeptoforth-and-Using-the-zeptoforth-Console) on said hardware. Once you have a terminal session with the console up, you should see the following or something similar (it will vary based on what platform you are using, which version of zeptoforth you are using, and when zeptoforth's kernel was compiled):
 
     Welcome to zeptoforth
-    Built for rp2040, version 0.59.3, on Sun Jan 22 06:15:14 PM CST 2023
+    Built for rp2040_big, version 1.2.3, on Sun Oct 29 01:49:46 PM CDT 2023
     zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
      ok
 
@@ -28,13 +28,15 @@ For a more philosophical text on programing with Forth, see:
 
 * [Thinking Forth](http://thinking-forth.sourceforge.net/)
 
-Note however that zeptoforth is not an ANS Forth so not all things mentioned in these texts will transfer directly.
+Note however that zeptoforth is not an ANS Forth so not all things mentioned in these texts will transfer directly. For some compatibility words for use with ANS Forth or Forth 200x code, first execute
+
+    compat import
 
 Note that one notable pitfall using zeptoforth compared to some other Forths such as Mecrisp-Stellaris is that in zeptoforth, `variable`s are not automatically initialized in zeptoforth, whether they are compiled to RAM or flash, and hence `variable` does not pop a value off the data stack. Also note that variables compiled to flash only become available after rebooting. When compiling to flash, the recommended approach to initialize variables is to use `init`, as will be seen later.
 
 # Basic Peripherals
 
-For some basic things one can do with zeptoforth, you can control LED's, as seen with the following:
+For some basic things one can do with zeptoforth, you can control LED's (note that this does not apply on RP2040 boards other than the Raspberry Pi Pico, or properly-configured Wio RP2040 or XIAO RP2040 boards), as seen with the following:
 
     led import  ok
     on green led!  ok
@@ -129,17 +131,13 @@ To restore zeptoforth to its built image state after having compiled to flash (f
 
     restore-state 
     Welcome to zeptoforth
-    Built for rp2040, version 0.59.3, on Sun Jan 22 06:15:14 PM CST 2023
+    Built for rp2040_big, version 1.2.3, on Sun Oct 29 01:49:46 PM CDT 2023
     zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
      ok
 
 To wipe out all compiled code aside from the kernel issue the following:
 
-    erase-all 
-    Welcome to zeptoforth
-    Built for rp2040, version 0.59.3, on Sun Jan 22 06:15:14 PM CST 2023
-    zeptoforth comes with ABSOLUTELY NO WARRANTY: for details type `license'
-     ok
+    erase-all  ok
 
 Note that zeptoforth is not very usable after one has done this, as much of the functionality one expects out of a Forth in zeptoforth is written in Forth outside of the zeptoforth kernel. I would only recommend doing this if one intends on rebuilding zeptoforth without rebuilding and reflashing the kernel itself.
 
@@ -148,23 +146,34 @@ Note that zeptoforth is not very usable after one has done this, as much of the 
 To print all words in the current namespace issue `words`, as seen below:
 
     words 
-    restore-state       edit                edit-internal       list-range
-    load-range          list                load                init
-    block               qspi                rng                 tinymt32
+    restore-state       init                init                usb
+    init                fat32-tools         simple-fat32        init
+    fat32               sd                  block-dev           init
+    rtc                 init                pwm                 init
+    i2c                 init                spi                 init
+    adc                 init                uart                init
+    dma-pool            dma                 edit                edit-internal
+    list-range          load-range          list                load
+    init                block               qspi                rng
+    init                timer               monitor             tinymt32
     action-pool         task-pool           line-enabled?       disable-line
-    enable-line         init                line-internal       ansi-term
-    stream              rchan               schan               chan
-    fchan               sema                lock                tqueue
-    action              slock               int-map             cstr-map
-    map                 heap                pool                see-for-gas
-    see                 see-xt-for-gas      see-xt              disassemble-for-gas
-    disassemble         disassemble-internal                    init
-    s\"                 c\"                 s"                  c"
-    temp-str            temp-str-size       temp                init
-    led                 init                ms                  unused
-    task-unused         task                pio                 gpio
+    enable-line         init                line-internal       page
+    ansi-term           console             stream              rchan
+    schan               chan                fchan               sema
+    init                alarm               lock                tqueue
+    action              core-lock           slock               init
+    oo                  int-map             cstr-map            map
+    heap                pool                see-for-gas         see
+    see-xt-for-gas      see-xt              disassemble-for-gas disassemble
+    disassemble-internal                    init                .\"
+    s\"                 c\"                 ."                  s"
+    c"                  temp-str            temp-str-size       temp
+    closure             compat              init                led
+    init                ms                  unused              task-unused
+    task                pio                 pin                 gpio
     init                int-io              ms                  init
-    systick             init                atanh               acosh
+    systick             init                parse-fixed         parse-double
+    parse-double-unsigned                   atanh               acosh
     asinh               tanh                cosh                sinh
     f**                 acos                asin                atan2
     atan                tan                 cos                 sin
@@ -247,29 +256,29 @@ To disassemble a selected word (rather than an address range) issue `see` follow
 To dump memory as bytes (organized into four-byte groups) along with ASCII, use `dump`, which dumps memory from a starting address up to but not including an ending address, as seen below:
 
     ' welcome ' welcome 256 + dump 
-    20002960  00 B5 01 B4  00 A0 01 E0  02 0D 0A 00  C0 46 04 3F  |.............F.?|
-    20002970  3E 60 06 00  01 36 04 3F  3E 60 06 78  01 BC FF F7  |>`...6.?>`.x....|
-    20002980  C8 FE 01 B4  00 A0 0B E0  17 57 65 6C  63 6F 6D 65  |.........Welcome|
-    20002990  20 74 6F 20  7A 65 70 74  6F 66 6F 72  74 68 0D 0A  | to zeptoforth..|
-    200029A0  C0 46 04 3F  3E 60 06 00  01 36 04 3F  3E 60 06 78  |.F.?>`...6.?>`.x|
-    200029B0  01 BC FF F7  AE FE 01 B4  00 A0 05 E0  0A 42 75 69  |.............Bui|
-    200029C0  6C 74 20 66  6F 72 20 00  C0 46 04 3F  3E 60 06 00  |lt for ..F.?>`..|
-    200029D0  01 36 04 3F  3E 60 06 78  01 BC FF F7  9A FE FE F7  |.6.?>`.x........|
-    200029E0  05 FF FF F7  96 FE 01 B4  00 A0 05 E0  0A 2C 20 76  |............., v|
-    200029F0  65 72 73 69  6F 6E 20 00  C0 46 04 3F  3E 60 06 00  |ersion ..F.?>`..|
-    20002A00  01 36 04 3F  3E 60 06 78  01 BC FF F7  82 FE FE F7  |.6.?>`.x........|
-    20002A10  0D FF FF F7  7E FE 01 B4  00 A0 02 E0  05 2C 20 6F  |....~........, o|
-    20002A20  6E 20 C0 46  04 3F 3E 60  06 00 01 36  04 3F 3E 60  |n .F.?>`...6.?>`|
-    20002A30  06 78 01 BC  FF F7 6D FE  FE F7 16 FF  FF F7 69 FE  |.x....m.......i.|
-    20002A40  FF F7 52 FE  01 B4 01 A0  18 E0 C0 46  2E 7A 65 70  |..R........F.zep|
-    20002A50  74 6F 66 6F  72 74 68 20  63 6F 6D 65  73 20 77 69  |toforth comes wi|
+    10011234  00 B5 17 49  88 47 04 3F  3E 60 00 00  01 A6 0C E0  |...I.G.?>`......|
+    10011244  00 BF FE DE  15 57 65 6C  63 6F 6D 65  20 74 6F 20  |.....Welcome to |
+    10011254  7A 65 70 74  6F 66 6F 72  74 68 0E 49  88 47 0E 49  |zeptoforth.I.G.I|
+    10011264  88 47 0E 49  88 47 04 3F  3E 60 00 00  01 A6 07 E0  |.G.I.G.?>`......|
+    10011274  00 BF FE DE  0A 42 75 69  6C 74 20 66  6F 72 20 00  |.....Built for .|
+    10011284  07 49 88 47  07 49 88 47  07 49 88 47  07 49 0F E0  |.I.G.I.G.I.G.I..|
+    10011294  35 24 00 20  CF 24 00 20  5F 24 00 20  35 24 00 20  |5$. .$. _$. 5$. |
+    100112A4  CF 24 00 20  5F 24 00 20  C1 1C 00 20  5F 24 00 20  |.$. _$. ... _$. |
+    100112B4  88 47 04 3F  3E 60 00 00  01 A6 07 E0  00 BF FE DE  |.G.?>`..........|
+    100112C4  0A 2C 20 76  65 72 73 69  6F 6E 20 00  0C 49 88 47  |., version ..I.G|
+    100112D4  0C 49 88 47  0C 49 88 47  0C 49 88 47  04 3F 3E 60  |.I.G.I.G.I.G.?>`|
+    100112E4  01 A6 04 E0  00 BF FE DE  05 2C 20 6F  6E 20 08 49  |........., on .I|
+    100112F4  88 47 08 49  88 47 08 49  88 47 08 49  10 E0 00 00  |.G.I.G.I.G.I....|
+    10011304  CF 24 00 20  5F 24 00 20  05 1D 00 20  5F 24 00 20  |.$. _$. ... _$. |
+    10011314  CF 24 00 20  5F 24 00 20  3D 1D 00 20  5F 24 00 20  |.$. _$. =.. _$. |
+    10011324  88 47 20 49  88 47 04 3F  3E 60 00 00  01 A6 19 E0  |.G I.G.?>`......|
      ok
 
 # Numbers
 
 zeptoforth supports parsing numbers with a variety of `base` values (from 2 to 16), which may be set with `binary` (for base 2), `octal` (for base 8), `decimal` (for base 10, the default), and `hex` (for base 16). Each task has its own `base` value. Note that `base` affects both numeric parsing and numeric formatting. Additionally, aside from the value of `base`, and base of a single number may be set with the prefixes `%` (for base 2), `/` (for base 8), `#` (for base 10), and `$` (for base 16), without changing the value of `base`.
 
-It should be noted that zeptoforth has no native support for floating-point math, as not all the supported platforms, i.e. the Raspberry Pi Pico, have floating-point support, and of those that do, the Cortex-M4-based boards, i.e. the STM32F407 and STM32L476 DISCOVERY boards, only have hardware for supporting single-precision floating-point math. However, S31.32 fixed-point math using double cells is supported by zeptoforth. Take the following examples:
+It should be noted that zeptoforth has no native support for floating-point math, as not all the supported platforms, i.e. the Raspberry Pi Pico, have hardware floating-point support, and of those that do, the Cortex-M4-based boards, i.e. the STM32F407 and STM32L476 DISCOVERY boards, only have hardware for supporting single-precision floating-point math. However, S31.32 fixed-point math using double cells is supported by zeptoforth. Take the following examples:
 
     pi f. 3,1415926499  ok
     1,0 exp f. 2,7182818271  ok
@@ -281,6 +290,8 @@ It should be noted that zeptoforth has no native support for floating-point math
     1,5 2,0 f* f. 3,0  ok
 
 Here we can see that S31.32 fixed-point numbers are expressed with `x,y` where `,` is the decimal point; this is because `x.y` is already traditionally used in Forth for expressing non-fixed-point double cell numbers. Also it can be seen that `d+` is used for not just double-cell addition but also S31.32 fixed-point addition because the two are equivalent; the same is true of `d-` and subtraction. On the other hand, though, there are dedicated `f*` and `f/` words for S31.32 fixed-point multiplication and division, because fixed-point multiplication and division are not interchangeable with non-fixed-point double-cell multiplication and division.
+
+Numbers can have underscores in them at my any position after the base prefix and the negative prefix `-`. `1_000_000`, for single-cell `1000000`, `$CAFE_BABE` for single-cell `$CAFEBABE`, `100__200__300.`, for double-cell `100200300`, and `1000_,_005` for fixed-point `1000,005` are all valid. However `_-1000` or `_$DEADBEEF` are not valid. The purpose of this is to enable the user to break up numbers for readability purposes.
 
 Printing strings to the console is carried out with the following words in most cases:
 
@@ -348,9 +359,19 @@ Parse the contents of a string as an unsigned integer.
 
 Parse the contents of a string as a signed integer.
 
-Both of these words return the parsed value and whether parsing was successful; if parsing was not successful, the parsed value is to be discarded.
+`parse-double-unsigned` ( c-addr bytes -- ud success? )
 
-Sadly, there are currently no such functions for parsing double-cell or fixed-point values (these exist internally but are not specifically exposed to the user).
+Parse the contents of a string as an unsigned double-cell integer.
+
+`parse-double` ( c-addr bytes -- nd success? )
+
+Parse the contents of a string as a signed double-cell integer.
+
+`parse-fixed` ( c-addr bytes -- f success? )
+
+Parse the contents of a string as a fixed-point number.
+
+All of these words return the parsed value and whether parsing was successful; if parsing was not successful, the parsed value is to be discarded.
 
 # Structures
 
