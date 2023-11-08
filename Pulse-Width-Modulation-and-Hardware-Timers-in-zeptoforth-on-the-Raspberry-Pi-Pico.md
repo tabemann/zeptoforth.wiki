@@ -18,7 +18,7 @@ The slices of the PWM peripheral are mapped such that for GPIO pins 0 through 15
 
 ## Example
 
-Here is an example where we generate PWM pulses on one PWM slice's pin A (GPIO pin 6 of PWM slice 3) and then we count rising edges of the same PWM pulses on another PWM slice's pin B (GPIO pin 9 of PWM slice 4).
+Here is an example where we connect one PWM slice's pin A (GPIO pin 6 of PWM slice 3) to another PWM slice's pin B (GPIO pin 9 of PWM slice 4) and we generate pulses in the first PWM slice's pin A and count the rising edges received on the other PWM slice's B.
 
 Here is our imports and our constants:
 
