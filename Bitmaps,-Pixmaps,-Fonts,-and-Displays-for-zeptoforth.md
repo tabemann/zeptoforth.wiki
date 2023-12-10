@@ -108,6 +108,8 @@ Here we initialize an I2C SSD1306-based display of size 128x64 pixels tied to GP
 
 ## Hello, World! on the ST7735S
 
+Note that the configuration used for the ST7735S here is that found on the Waveshare RP2040-LCD-0.96, and in particular other ST7735S-based displays differ in size, and may be connected up to a board in a different fashion.
+
 Here we initialize an SPI ST7735S-based display of size 160x80 pixels tied to GPIO pin 11 for data input, GPIO pin 10 for clock, GPIO pin 8 for DC, GPIO pin 12 for reset, GPIO pin 9 for chip select, and GPIO pin 25 for backlight on the RP2040 with SPI peripheral 1, with a buffer whose size is calculated with `pixmap16::pixmap16-buf-size`. First we draw a rectangle with `pixmap16::draw-rect-const` from (40, 0) to (80, 80) with the color (127, 127, 127). Then we draw "Hello, World!" centered in the middle of the display with `font::draw-string-to-pixmap16` with the color (0, 255, 0).
 
     oo import
