@@ -139,9 +139,9 @@ Here we initialize an SPI ST7735S-based display of size 160x80 pixels tied to GP
     0 255 0 rgb16 s" Hello, World!" my-width 2 / 7 13 * 2 / - my-height 2 / 8 2 / - my-st7735s a-simple-font draw-string-to-pixmap16
     my-st7735s update-display
 
-## Draw random sprites onto the display
+## Draw random sprites onto the SSD1306
 
-Here we initialize an I2C SSD1306-based display like before. We then initialize a bitmap `my-sprite` with a 4x4 buffer whose size is calculated with `bitmap-buf-size`, drawing a small circle in it with `draw-rect-const` with the operation `op-set`. Then we exclusive-or the contents of the display with this bitmap at random coordinates with `draw-rect` with the operation `op-xor` 256 times, each time updating the display and waiting 50 milliseconds before drawing again.
+Here we initialize an I2C SSD1306-based display like before. We then initialize a bitmap `my-sprite` with a 4x4 buffer whose size is calculated with `bitmap::bitmap-buf-size`, drawing a small circle in it with `bitmap::draw-rect-const` with the operation `op-set`. Then we exclusive-or the contents of the display with this bitmap at random coordinates with `bitmap::draw-rect` with the operation `op-xor` 256 times, each time updating the display and waiting 50 milliseconds before drawing again.
 
     oo import
     bitmap import
@@ -154,9 +154,9 @@ Here we initialize an I2C SSD1306-based display like before. We then initialize 
     4 constant my-sprite-width
     4 constant my-sprite-height
     
-    my-width my-height bitmap-buf-size constant my-buf-size
+    my-width my-height pixmap16::pixmap16-buf-size constant my-buf-size
     my-buf-size 4 align buffer: my-buf
-    <ssd1306> class-size buffer: my-ssd1306
+    <st7735s> class-size buffer: my-st7735s
     14 15 my-buf my-width my-height SSD1306_I2C_ADDR 1 <ssd1306> my-ssd1306 init-object
     
     my-sprite-width my-sprite-height bitmap-buf-size constant my-sprite-buf-size
@@ -173,6 +173,58 @@ Here we initialize an I2C SSD1306-based display like before. We then initialize 
         random my-height my-sprite-height - umod { sprite-row }
         0 0 sprite-col sprite-row my-sprite-width my-sprite-height op-xor my-sprite my-ssd1306 draw-rect
         my-ssd1306 update-display
+        50 ms
+      loop
+    ;
+
+Afterwards, execute:
+
+    test  ok
+
+## Draw random sprites onto the ST7735S
+
+Here we initialize an SPI ST7735S-based display like before. We then initialize a bitmap `my-sprite` with a 4x4 buffer whose size is calculated with `bitmap::bitmap-buf-size`, drawing a small circle in it with `bitmap::draw-rect-const` with the operation `op-set`. Then we exclusive-or the contents of the display with this bitmap at random coordinates with `pixmap16::draw-rect-const-mask` with the color (0, 255, 0) 256 times, each time updating the display and waiting 50 milliseconds before drawing again.
+
+    oo import
+    bitmap import
+    pixmap16 import
+    st7735s import
+    rng import
+    
+    160 constant my-width
+    80 constant my-height
+    
+    4 constant my-sprite-width
+    4 constant my-sprite-height
+
+    1 constant my-device
+    
+    11 constant lcd-din 
+    10 constant lcd-clk
+    8 constant lcd-dc
+    12 constant lcd-rst
+    9 constant lcd-cs
+    25 constant lcd-bl
+    
+    my-width my-height pixmap16-buf-size constant my-buf-size
+    my-buf-size 4 align buffer: my-buf
+    <st7735s> class-size buffer: my-st7735s
+    lcd-din lcd-clk lcd-dc lcd-cs lcd-bl lcd-rst my-buf my-width my-height my-device <st7735s> my-st7735s init-object
+    
+    my-sprite-width my-sprite-height bitmap-buf-size constant my-sprite-buf-size
+    my-sprite-buf-size 4 align buffer: my-sprite-buf
+    <bitmap> class-size buffer: my-sprite
+    my-sprite-buf my-sprite-width my-sprite-height <bitmap> my-sprite init-object
+    $FF 1 0 2 1 op-set my-sprite bitmap::draw-rect-const
+    $FF 0 1 4 2 op-set my-sprite bitmap::draw-rect-const
+    $FF 1 3 2 1 op-set my-sprite bitmap::draw-rect-const
+    
+    : test
+      256 0 ?do
+        random my-width my-sprite-width - umod { sprite-col }
+        random my-height my-sprite-height - umod { sprite-row }
+        0 255 0 rgb16 0 0 sprite-col sprite-row my-sprite-width my-sprite-height my-sprite my-st7735s pixmap16::draw-rect-const-mask
+        my-st7735s update-display
         50 ms
       loop
     ;
