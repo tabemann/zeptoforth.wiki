@@ -82,9 +82,9 @@ I2C SSD1306-based displays also have a word `display-contrast` in the `<ssd1306>
 
 # Examples
 
-## Hello, World!
+## Hello, World! on the SSD1306
 
-Here we initialize an I2C SSD1306-based display of size 128x64 pixels tied to GPIO pins 14 and 15 of the RP2040 (pins 19 and 20 on the Raspberry Pi Pico) corresponding to I2C peripheral 1 with a buffer whose size is calculated with `bitmap-buf-size`. Then we draw "Hello, World!" centered in the middle of the display with `draw-string` with the operation `op-set`. Afterwards, we exclusive-or the rectangle from (32, 0) to (96, 64) with `$FF` with `draw-rect-const` with the operation `op-xor` and then update the display.
+Here we initialize an I2C SSD1306-based display of size 128x64 pixels tied to GPIO pins 14 and 15 of the RP2040 (pins 19 and 20 on the Raspberry Pi Pico) corresponding to I2C peripheral 1 with a buffer whose size is calculated with `bitmap::bitmap-buf-size`. Then we draw "Hello, World!" centered in the middle of the display with `font::draw-string` with the operation `op-set`. Afterwards, we exclusive-or the rectangle from (32, 0) to (96, 64) with `$FF` with `bitmap::draw-rect-const` with the operation `op-xor` and then update the display.
 
     oo import
     bitmap import
@@ -105,6 +105,39 @@ Here we initialize an I2C SSD1306-based display of size 128x64 pixels tied to GP
     s" Hello, World!" my-width 2 / 7 13 * 2 / - my-height 2 / 8 2 / - op-set my-ssd1306 a-simple-font draw-string
     $FF my-width 4 / 0 my-width 2 / my-height op-xor my-ssd1306 draw-rect-const
     my-ssd1306 update-display
+
+## Hello, World! on the ST7735S
+
+Here we initialize an SPI ST7735S-based display of size 160x80 pixels tied to GPIO pin 11 for data input, GPIO pin 10 for clock, GPIO pin 8 for DC, GPIO pin 12 for reset, GPIO pin 9 for chip select, and GPIO pin 25 for backlight on the RP2040 with SPI peripheral 1, with a buffer whose size is calculated with `pixmap16::pixmap16-buf-size`. First we draw a rectangle with `pixmap16::draw-rect-const` from (40, 0) to (80, 80) with the color (127, 127, 127). Then we draw "Hello, World!" centered in the middle of the display with `font::draw-string-to-pixmap16` with the color (0, 255, 0).
+
+    oo import
+    pixmap16 import
+    st7735s import
+    font import
+    simple-font import
+    
+    160 constant my-width
+    80 constant my-height
+
+    1 constant my-device
+    
+    11 constant lcd-din 
+    10 constant lcd-clk
+    8 constant lcd-dc
+    12 constant lcd-rst
+    9 constant lcd-cs
+    25 constant lcd-bl
+    
+    my-width my-height pixmap16-buf-size constant my-buf-size
+    my-buf-size 4 align buffer: my-buf
+    <st7735s> class-size buffer: my-st7735s
+    lcd-din lcd-clk lcd-dc lcd-cs lcd-bl lcd-rst my-buf my-width my-height my-device <st7735s> my-st7735s init-object
+    
+    init-simple-font
+
+    127 127 127 rgb16 my-width 4 / 0 my-width 2 / my-height my-st7735s draw-rect-const    
+    0 255 0 rgb16 s" Hello, World!" my-width 2 / 7 13 * 2 / - my-height 2 / 8 2 / - my-st7735s a-simple-font draw-string-to-pixmap16
+    my-st7735s update-display
 
 ## Draw random sprites onto the display
 
