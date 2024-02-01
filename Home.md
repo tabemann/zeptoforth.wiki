@@ -19,10 +19,13 @@ zeptoforth includes the following features:
 * Message-oriented rendezvous channels, aka "fchannels"
 * Message-oriented bidirectional synchronous reply channels, aka "rchannels"
 * Byte-oriented streams
+* Software alarms
 * Interrupt service handler-safe channels, aka "schannels"
 * Task notifications
+* Console redirection
+* Implicit compilation, i.e. automatically compiling temporary anonymous words from the REPL
 * Action scheduler support
-* Multicore support (on the Raspberry Pi Pico)
+* Multicore support (on the RP2040)
 * Double cell and fixed point numeric support
 * Lambda expressions
 * `value`s and lexically scoped local variables
@@ -32,15 +35,16 @@ zeptoforth includes the following features:
 * SysTick support
 * User-reconfigurable processor exception vector support
 * Interrupt-driven serial IO
+* Optional USB CDC console IO (on the RP2040)
 * Rebooting via control-C on the console
-* Optional USB CDC console support (on RP2040-based platforms)
 * GPIO support (including EXTI support on STM32 microcontrollers)
 * General UART support (in addition to serial console support)
 * One-shot ADC support
 * SPI (both master and slave) support
-* I2C (both master and slave) support (on RP2040-based platforms)
-* PWM support (on RP2040-based platforms)
-* Hardware timer support (on RP2040-based platforms)
+* I2C (both master and slave) support (on the RP2040)
+* PWM support (on the RP2040)
+* Hardware timer support (on the RP2040)
+* RTC support (on the RP2040)
 * Maps, including counted string and integer-keyed maps
 * Heap allocators
 * Memory pool allocators
@@ -54,20 +58,27 @@ zeptoforth includes the following features:
 * Support for code loading from files in FAT32 filesystems
 * User-level FAT32 tools
 * Best-effort fault recovery
-* Quad SPI flash storage support (on the STM32F746 DISCOVERY board and RP2040-based platforms)
-* A block editor (on the STM32F746 DISCOVERY board and RP2040-based platforms)
+* Quad SPI flash storage support (on the STM32F746 DISCOVERY board and the RP2040)
+* A block editor (on the STM32F746 DISCOVERY board and the RP2040)
 * Random number generator support (except on the STM32F411 "Black Pill" and STM32F411 Nucleo 64 boards)
 * Pseudorandom number generator support (using the TinyMT32 PRNG)
-* Programmable input/output support (on RP2040-based platforms)
+* Programmable input/output support (on the RP2040)
 * Optional swdcom support
 * Optional task monitor
 
 There is also support for loadable extras not included in any builds:
 
+* An IPv4 stack for the Raspberry Pi Pico W (aka 'zeptoIP'); for more info consult `BUILDING_AND_USING_ZEPTOIP.md`.
+* A text editor for use with files in FAT32 filesystems (aka 'zeptoed'); for more information consult `docs/extra/zeptoed.md`.
+* An SNTP (Simple Network Time Protocol) implementation for use with zeptoIP
 * Bitmaps (in `extra/common/bitmap.fs`)
+* 16-bit pixmaps (in `extra/common/pixmap16.fs`)
 * SSD1306-based displays (in `extra/common/ssd1306.fs`)
+* ST7735S-based displays (in `extra/common/st7735s.fs`)
 * Monospace, bitmap fonts (in `extra/common/font.fs`)
 * A simple monospace, bitmap ASCII font (in `extra/common/simple_font.fs`)
+* Turtle graphics for ST7735S displays (in `extra/rp2040/turtle.fs`)
+* Neopixel support (in `extra/rp2040/neopixel.fs`, for the RP2040)
 
 # Supported Hardware
 
