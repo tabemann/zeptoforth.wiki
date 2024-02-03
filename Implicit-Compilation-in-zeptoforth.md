@@ -1,4 +1,4 @@
-**Note: this is a new feature that will become available in release 1.5.0; prior to that release, access to this feature requires `git clone`-ing the `master` or `devel` branches and building it manually.**
+**Note: this is a new feature that is first available in release 1.5.0.**
 
 Implicit compilation is a feature of zeptoforth that allows the evaluation of code from the REPL through compiling it in RAM as a temporary anonymous word which is then executed, and afterwards immediately forgotten. It is initiated by evaluating any one of `if`, `begin`, `do`, `?do`, or `case` while in interpretation mode, and execution is triggered by compiling a matching `then`, for `if`; a matching `end`, `until`, `repeat` (if `while` had been specified), or `again` for `begin`; a matching `loop` or `+loop` for `do` or `?do`, or a matching `endcase` or `endcasestr` for `case`. Once it has been started no code aside from immediate words is evaluated until the outermost block is matched. All operations permissible during ordinary compilation are permissible during implicit compilation except for ones which require space alloted in the RAM dictionary to remain valid afterwards.
 
