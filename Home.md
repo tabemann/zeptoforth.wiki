@@ -26,7 +26,7 @@ zeptoforth includes the following features:
 * Implicit compilation, i.e. automatically compiling temporary anonymous words from the REPL
 * Action scheduler support
 * Multicore support (on the RP2040)
-* Double cell and fixed point numeric support
+* Double cell and S32.31 fixed-point numeric support
 * Lambda expressions
 * `value`s and lexically scoped local variables
 * Closures
@@ -68,6 +68,7 @@ zeptoforth includes the following features:
 
 There is also support for loadable extras not included in any builds:
 
+* Single-cell S15.16 fixed-point numerics support
 * An IPv4 stack for the Raspberry Pi Pico W (aka 'zeptoIP'); for more info consult `BUILDING_AND_USING_ZEPTOIP.md`.
 * A text editor for use with files in FAT32 filesystems (aka 'zeptoed'); for more information consult `docs/extra/zeptoed.md`.
 * An SNTP (Simple Network Time Protocol) implementation for use with zeptoIP
