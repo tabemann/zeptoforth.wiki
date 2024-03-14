@@ -60,3 +60,22 @@ profile::dump-profile
 ```
 
 Here we see that `foo` was executed 12 times, `bar` was executed 6 times, and `baz` was executed 3 times, with the executions before calling `profile::init-profile` being uncounted.
+
+Now clear the profiled data and see that the profiled data is cleared:
+
+```
+profile::clear-profile  ok
+profile::dump-profile  ok
+```
+
+Now execute `baz` again and get the execution counts:
+
+```
+baz FOO FOO BAR FOO FOO BAR BAZ  ok
+profile::dump-profile 
+20019824 foo 4 
+20019860 bar 2 
+200198A4 baz 1  ok
+```
+
+This shows that the actual counts have been reset and start again from zero.
