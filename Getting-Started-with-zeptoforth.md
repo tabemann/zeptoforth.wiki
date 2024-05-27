@@ -141,6 +141,18 @@ To wipe out all compiled code aside from the kernel issue the following:
 
 Note that zeptoforth is not very usable after one has done this, as much of the functionality one expects out of a Forth in zeptoforth is written in Forth outside of the zeptoforth kernel. I would only recommend doing this if one intends on rebuilding zeptoforth without rebuilding and reflashing the kernel itself.
 
+# Forgetting Words
+
+There are a few different ways of forgetting words, both in RAM and in flash. The typical approaches are to create *cornerstone* and *marker* words with `cornerstone` and `marker`, respectively. `cornerstone` creates a word which, when executed, will erase all words defined after it in either RAM or flash, depending on whether it was originally compiled to RAM or to flash, not including the *cornerstone* word itself. `marker` creates a word which, when executed, will erase all words defined after it along with itself in either RAM or flash, depending on whether it was originally compiled to RAM or to flash.
+
+Be aware that when compiled to flash, `cornerstone` and `marker` take up space so as to align the boundary of the words to be forgotten with a flash erase page boundary, which can potentially waste significant amounts of flash. Also, when *cornerstones* and *markers* compiled to flash are executed the system is rebooted.
+
+For most platforms other than the STM32F411, `full`, `full_swdcom`, and `full_usb` builds come with a `restore-state` cornerstone to return the system to "factory settings" per the build. However, on the STM32F411 there is insufficient space for a cornerstone with `full` and `full_swdcom` builds, and creating a cornerstone or marker with these builds on the STM32F411 will render the system unusable by exhausting all of the flash.
+
+Additionally, there is a word specifically for forgetting arbitrary words compiled to RAM along with every word defined after them named `forget`. This word is a no-op when applied to words compiled to flash.
+
+Take care when forgetting words in RAM, because if any tasks are running which may reference such words, or all hooks are set to refer to such words, undefined behavior will occur once said words are forgotten.
+
 # Some Basic Developer Tools
 
 To print all words in the current namespace issue `words`, as seen below:
