@@ -461,6 +461,8 @@ This example defines an exception, `x-my-exception` (by convention all exception
 
 This example also shows the usage of quotations defined by `[:` and `;]`. Quotations are similar to anonymous words defined by `:noname` and `;` except they are defined within other word definitions, and their execution token is compiled in place as a literal.
 
+Note that `:noname` ... `;` cannot be nested inside another word definition and are meant for creating top-level anonymous word definitions (e.g. for use for defining deferred words or methods); bad things will happen if you try to nest it inside another word. Conversely, `[:` and `;]` are meant to be nested inside other word definitions.
+
 # Initialization and Turnkey Operation
 
 To initialize state (e.g. variables) on bootup, define the word `init` in flash. Any `init` must, as the first thing it does, call `init` to initialize any other state needed; failing to do so will break zeptoforth, as there is critical setup which is done by preexisting `init` words. Then, in your `init` initialize whatever state you need initialize.
