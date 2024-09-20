@@ -25,7 +25,7 @@ zeptoforth includes the following features:
 * Console redirection
 * Implicit compilation, i.e. automatically compiling temporary anonymous words from the REPL
 * Action scheduler support
-* Multicore support (on the RP2040)
+* Multicore support (on the RP2040 and the RP2350)
 * Double cell and S32.31 fixed-point numeric support
 * Lambda expressions
 * `value`s and lexically scoped local variables
@@ -35,7 +35,7 @@ zeptoforth includes the following features:
 * SysTick support
 * User-reconfigurable processor exception vector support
 * Interrupt-driven serial IO
-* Optional USB CDC console IO (on the RP2040)
+* Optional USB CDC console IO (on the RP2040 and the RP2350)
 * Rebooting via control-C on the console
 * GPIO support (including EXTI support on STM32 microcontrollers)
 * General UART support (in addition to serial console support)
@@ -44,7 +44,7 @@ zeptoforth includes the following features:
 * I2C (both master and slave) support (on the RP2040 and RP2350)
 * PWM support (on the RP2040 and RP2350)
 * Hardware timer support (on the RP2040 and RP2350)
-* RTC support (on the RP2040) and RTC emulation (on the RP2350)
+* RTC support (on the RP2040) and RTC emulation using the Always-On Timer (on the RP2350)
 * Always-On Timer support (on the RP2350)
 * Maps, including counted string and integer-keyed maps
 * Heap allocators
