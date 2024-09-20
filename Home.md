@@ -41,10 +41,11 @@ zeptoforth includes the following features:
 * General UART support (in addition to serial console support)
 * One-shot ADC support
 * SPI (both master and slave) support
-* I2C (both master and slave) support (on the RP2040)
-* PWM support (on the RP2040)
-* Hardware timer support (on the RP2040)
-* RTC support (on the RP2040)
+* I2C (both master and slave) support (on the RP2040 and RP2350)
+* PWM support (on the RP2040 and RP2350)
+* Hardware timer support (on the RP2040 and RP2350)
+* RTC support (on the RP2040) and RTC emulation (on the RP2350)
+* Always-On Timer support (on the RP2350)
 * Maps, including counted string and integer-keyed maps
 * Heap allocators
 * Memory pool allocators
@@ -58,11 +59,11 @@ zeptoforth includes the following features:
 * Support for code loading from files in FAT32 filesystems
 * User-level FAT32 tools
 * Best-effort fault recovery
-* Quad SPI flash storage support (on the STM32F746 DISCOVERY board and the RP2040)
-* A block editor (on the STM32F746 DISCOVERY board and the RP2040)
+* Quad SPI flash storage support (on the STM32F746 DISCOVERY board, the RP2040, and the RP2350)
+* A block editor (on the STM32F746 DISCOVERY board, the RP2040, and the RP2350)
 * Random number generator support (except on the STM32F411 "Black Pill" and STM32F411 Nucleo 64 boards)
 * Pseudorandom number generator support (using the TinyMT32 PRNG)
-* Programmable input/output support (on the RP2040)
+* Programmable input/output support (on the RP2040 and the RP2350)
 * Optional swdcom support
 * Optional task monitor
 
@@ -87,14 +88,17 @@ There is also support for loadable extras not included in any builds:
 It currently supports the following boards:
 
 * Raspberry Pi Pico and other RP2040-based boards using 25Q-based Quad SPI flash
+* Raspberry Pi Pico 2, Pimoroni Pico Plus 2, and other RP2350-based boards using 25Q-based Quad SPI flash
 * STM32F407 DISCOVERY
 * STM32L476 DISCOVERY
 * STM32F746 DISCOVERY
 * STM32F411 "Black Pill"
 
-Note that the `led` module likely will not work on RP2040-based boards other than the Raspberry Pi Pico by default. By creating a constant `platform-xiao` on the SeeedStudio XIAO RP2040 or `platform-wio` on the SeeedStudio WIO RP2040 set to `true`, the `led` module can be used on these boards. For other RP2040 boards, using the `pin` module to manually control GPIO's for LED's may be necessary, but on the Raspberry Pi Pico W more elaborate means requiring the use of the CYW43439 firmware and driver is necessary to control the LED.
+Note that the `led` module likely will not work on RP2040-based boards other than the Raspberry Pi Pico and RP2350-based boards other than the Raspberry Pi Pico 2 and the Pimoroni Pico Plus 2 by default. By creating a constant `platform-xiao` on the SeeedStudio XIAO RP2040 or `platform-wio` on the SeeedStudio WIO RP2040 set to `true`, the `led` module can be used on these boards. For other RP2040 boards, using the `pin` module to manually control GPIO's for LED's may be necessary, but on the Raspberry Pi Pico W more elaborate means requiring the use of the CYW43439 firmware and driver is necessary to control the LED.
 
-It is highly recommended to acquire a Raspberry Pi Pico if one wants to try zeptoforth out, as these are inexpensive and, in this day and age of the Great Chip Shortage, still easy to acquire, whereas the other boards listed above may be difficult to impossible to acquire today.
+It is highly recommended to acquire a Raspberry Pi Pico if one wants to try zeptoforth out, as these are inexpensive and easy to acquire, and zeptoforth has extensive support for RP2040-based boards.
+
+If one is willing to risk trying out bleeding-edge hardware, one may want to try out the Raspberry Pi Pico 2 or the Pimoroni Pico Plus 2, which are more capable than RP2040-based boards. However, be aware that there is a significant silicon bug in the bank 0 GPIO pads on the A2 spin of the RP2350, where input-enabled GPIO's get stuck high after receiving a high input if not pulled low again, e.g. by an external pull-down resistor or a fully-driven bus, and the internal pull-down resistors are inadequate to do this; note that toggling Input Enable clears this condition, but in many use cases is not feasible.
 
 Feel free to recommend ports to other ARM Cortex-M-based hardware; mailing the developer an example of the hardware will help to bring about such a port. Writing your own port is also welcome, but a hardware example is needed for binaries to be included in official builds as building zeptoforth is reliant upon having the physical hardware for a given platform on hand.
 
@@ -102,4 +106,4 @@ Feel free to recommend ports to other ARM Cortex-M-based hardware; mailing the d
 
 Some important gotchas include that `variable`s and `value`s compiled to flash and `user`s (which are always compiled to flash) must not be accessed (even though references to them can be compiled into code) without rebooting beforehand. This because the addresses in RAM which they reference either are uninitialized or are taken up by other things before rebooting, so they will contain either garbage data, in the very least, and writing to them will likely corrupt data already present.
 
-One should be very careful about ensuring data alignment when writing code for zeptoforth. While misalignment normally only makes code slower on Cortex-M4 or Cortex-M7 MCU's such as the STM32F407, STM32F411, STM32F746, or STM32L476, it will readily cause hardfaults on Cortex-M0+ MCU's such as the RP2040. Furthermore, misaligned data, e.g. a buffer of size 6, allocated in the main task's dictionary on bootup will cause Cortex-M0+ MCU's, i.e. the RP2040, to reliably crash before the REPL can come up, and this can only be recovered from by re-flashing one's board with a good image.
+One should be very careful about ensuring data alignment when writing code for zeptoforth. While misalignment normally only makes code slower on Cortex-M4, Cortex-M7, or Cortex-M33 MCU's such as the RP2350, STM32F407, STM32F411, STM32F746, or STM32L476, it will readily cause hardfaults on Cortex-M0+ MCU's such as the RP2040. Furthermore, misaligned data, e.g. a buffer of size 6, allocated in the main task's dictionary on bootup will cause Cortex-M0+ MCU's, i.e. the RP2040, to reliably crash before the REPL can come up, and this can only be recovered from by re-flashing one's board with a good image.
