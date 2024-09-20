@@ -1,10 +1,10 @@
 # Introduction
 
-First, obtain a supported piece of hardware, if you do not have one already. For the purposes of trying out zeptoforth, if you do not already have supported hardware, I would highly suggest getting a Raspberry Pi Pico or Raspberry Pi Pico W — they are quite inexpensive, and compared to the other supported hardware they are easy to obtain at the present. Note that you will need to solder header pins onto a Raspberry Pi Pico or Raspberry Pi Pico W, unless you buy their counter parts with pre-soldered pins, the Raspberry Pi Pico H and the Raspberry Pi Pico WH, which are at a premium. The largest difference between the Raspberry Pi Pico and the Raspberry Pi Pico W are that the latter has a CYW43439 WiFi (and, not currently supported, Bluetooth) chip while the former does not; this can be controlled through the [CYW43439 firmware](https://github.com/tabemann/cyw43-firmware), and the CYW43439 driver and zeptoIP (which are [here](https://github.com/tabemann/zeptoforth/tree/devel/extra/rp2040)).
+First, obtain a supported piece of hardware, if you do not have one already. For the purposes of trying out zeptoforth, if you do not already have supported hardware, I would highly suggest getting a Raspberry Pi Pico or Raspberry Pi Pico W — they are quite inexpensive, and are very well-supported by zeptoforth. Note that you will need to solder header pins onto a Raspberry Pi Pico or Raspberry Pi Pico W, unless you buy their counter parts with pre-soldered pins, the Raspberry Pi Pico H and the Raspberry Pi Pico WH, which are at a premium. The largest difference between the Raspberry Pi Pico and the Raspberry Pi Pico W are that the latter has a CYW43439 WiFi (and, not currently supported, Bluetooth) chip while the former does not; this can be controlled through the [CYW43439 firmware](https://github.com/tabemann/cyw43-firmware), and the CYW43439 driver and zeptoIP (which are [here](https://github.com/tabemann/zeptoforth/tree/devel/extra/rp2040)).
 
-If a you already have more than one kind of supported hardware, there are trade-offs — RP2040-based boards such as the Raspberry Pi Pico and the Raspberry Pi Pico W supports multiprocessing, unlike the other supported hardware, but has poorer performance due to having Cortex-M0+ cores rather than a Cortex-M4 or Cortex-M7 core. This is due in part to the RP2040's use of external Quad SPI flash combined with a limited-size (16K) XIP flash cache. Also, the RP2040 is a Cortex-M0+ core that is slower clock-for-clock than the more advanced Cortex-M4 or Cortex-M7 cores used by the STM32 platforms that are supported.
+If a you already have more than one kind of supported hardware, there are trade-offs — RP2040-based boards such as the Raspberry Pi Pico and the Raspberry Pi Pico W supports multiprocessing, unlike the other supported hardware, but has poorer performance due to having Cortex-M0+ cores rather than a Cortex-M4 or Cortex-M7 core. This is due in part to the RP2040's use of external Quad SPI flash combined with a limited-size (16K) XIP flash cache. Also, the RP2040 is a Cortex-M0+ core that is slower clock-for-clock than the more advanced Cortex-M4 or Cortex-M7 cores used by the STM32 platforms that are supported. Conversely, while the RP2350 is more capable than the RP2040, having nearly double the SRAM, more peripherals, and a better Always-On Timer in place of the RTC of the RP2040, the RP2350 is bleeding-edge hardware and has a major silicon bug in the bank 0 GPIO pads in spin A2 regarding pins getting stuck high unless they are pulled down hard by an external source when set to Input Enable which may be fixed in future respins.
 
-Note that support for the Raspberry Pi Pico and the Raspberry Pi Pico W is more complete than for other boards, while at the same time these boards are less expensive than the other supported boards, so it is suggested you get these. (It works on other RP2040 boards, but the `led` module only works "out of the box" on the Raspberry Pi Pico ─ even though zeptoforth can be configured such that it works on the SeeedStudio Wio RP2040 and XIAO RP2040. It specifically does not work on the Raspberry Pi Pico W, because the LED on it is not controlled directly by the RP2040 but rather is controlled by the CYW43439 WiFi chip, so to control its LED one must CYW43439 firmware and driver and use those to control the LED.)
+Note that support for the Raspberry Pi Pico, the Raspberry Pi Pico W, the Raspberry Pi Pico 2, and the Pimoroni Pico Plus 2 is more complete than for other boards, while at the same time these boards are less expensive than the other supported boards, so it is suggested you get these. (It works on other RP2040 and RP2350 boards, but the `led` module only works "out of the box" on the Raspberry Pi Pico, the Raspberry Pico Plus 2, and the Pimoroni Pico Plus 2 ─ even though zeptoforth can be configured such that it works on the SeeedStudio Wio RP2040 and XIAO RP2040. It specifically does not work on the Raspberry Pi Pico W, because the LED on it is not controlled directly by the RP2040 but rather is controlled by the CYW43439 WiFi chip, so to control its LED one must CYW43439 firmware and driver and use those to control the LED.)
 
 Then, [build/install zeptoforth and bring up the zeptoforth console](https://github.com/tabemann/zeptoforth/wiki/Installing-and-Building-zeptoforth-and-Using-the-zeptoforth-Console) on said hardware. Once you have a terminal session with the console up, you should see the following or something similar (it will vary based on what platform you are using, which version of zeptoforth you are using, and when zeptoforth's kernel was compiled):
 
@@ -36,7 +36,7 @@ Note that one notable pitfall using zeptoforth compared to some other Forths suc
 
 # Basic Peripherals
 
-For some basic things one can do with zeptoforth, you can control LED's (note that this does not apply on RP2040 boards other than the Raspberry Pi Pico, or properly-configured Wio RP2040 or XIAO RP2040 boards), as seen with the following:
+For some basic things one can do with zeptoforth, you can control LED's (note that this does not apply on RP2040 boards other than the Raspberry Pi Pico, RP2350 boards other than the Raspberry Pi Pico 2 and the Pimoroni Pico Plus 2, or properly-configured Wio RP2040 or XIAO RP2040 boards), as seen with the following:
 
     led import  ok
     on green led!  ok
@@ -152,6 +152,21 @@ For most platforms other than the STM32F411, `full`, `full_swdcom`, and `full_us
 Additionally, there is a word specifically for forgetting arbitrary words compiled to RAM along with every word defined after them named `forget`. This word is a no-op when applied to words compiled to flash.
 
 Take care when forgetting words in RAM, because if any tasks are running which may reference such words, or all hooks are set to refer to such words, undefined behavior will occur once said words are forgotten.
+
+# Utilizing PSRAM
+
+Some RP2350 boards such as the Pimoroni Pico Plus 2 come with PSRAM, which is short for Pseudostatic RAM, which is connected to the RP2350 MCU via Quad SPI. On these boards, PSRAM can be initialized by executing `init-psram` ( *psram-cs-pin* -- ), where *psram-cs-pin* is the index of the GPIO tied to the PSRAM's chip select pin. On the Pimoroni Pico Plus 2, this is GPIO 47. Once this is executed, `psram-size` ( -- *bytes* ) will return the size of the PSRAM in bytes. Also, the base address of the PSRAM can be gotten with `psram-base` ( -- *address* ).
+
+Note that PSRAM is slower than SRAM, as it communicates with the RP2350 MCU over a Quad SPI link, and it competes with Quad SPI flash for XIP cache space.
+
+If you wish for PSRAM to initialized on bootup, execute the following:
+
+    compile-to-flash
+    : do-init-psram <psram-cs-pin> init-psram ;
+    initializer do-init-psram
+    reboot
+
+where \<psram-cs-pin> is the index of the GPIO tied to the PSRAM's chip select pin.
 
 # Some Basic Developer Tools
 
